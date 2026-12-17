@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-18",
+  "generated_at": "2026-12-17T23:14:00Z",
+  "rubric_version": "1.0",
+  "build_gate": 8.0,
+  "top_score": 8.88,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "CertMem: Certain-Answer Long-Term Memory Engine for LLM Agents",
+      "url": "https://arxiv.org/html/2612.24625",
+      "score": 8.88,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.0,
+        "leverage": 8.5,
+        "demoability": 9.0
+      },
+      "slug": "certmem-certain-answer-memory",
+      "why_now": "Published Dec 15-16, 2026 (arXiv:2612.24625) with MIT-licensed Python 3.12 code at github.com/EonHao/CertMem, CertMem replaces single-winner agent memory heuristics with consistent query answering over prioritized repairs—cutting wrong answers by 3.5-22x on partially ordered facts, deletions, and dependency changes.",
+      "vertical_slice_idea": "Build a local CertMem Conflict & Certain-Answer Inspector (Python backend + interactive web UI, MOCK_MODE=1 default) that ingests multi-session user/source streams with undated facts and dependency rules, computes preferred repairs deterministically, and compares naive single-winner memory hallucinations against CertMem certain answers and conflict graphs."
+    },
+    {
+      "title": "Harbor Skill-Ablation & ATIF Trajectory Diff Workbench",
+      "url": "https://github.com/harbor-framework/harbor/releases/tag/v0.29.0",
+      "score": 8.62,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 8.5,
+        "leverage": 9.0,
+        "demoability": 8.5
+      },
+      "slug": "harbor-skill-ablation-bench",
+      "why_now": "Google Cloud launched managed Harbor sandbox evaluations on Dec 16, 2026 alongside harbor-framework/harbor v0.29.0 on Dec 17, highlighting SKILL.md ablation testing and ATIF trajectory grading—and directly powering Kaggle's open $400,000 Agent Harness on Physical-Engineering's Last Exam competition (due Jan 5, 2027).",
+      "vertical_slice_idea": "Build a local Harbor Task & Skill-Ablation Runner (MOCK_MODE=1 deterministic agent loop over Harbor task folders: instruction.md, tests/test.sh, optional SKILL.md) with a split-screen UI displaying Baseline vs. Skill-Loaded pass rates, token/step cost deltas, and step-by-step ATIF trajectory diffs."
+    },
+    {
+      "title": "Onus: Paired Statistical Gate & Regression Guard for Self-Improving Agents",
+      "url": "https://arxiv.org/html/2612.21080",
+      "score": 8.38,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 8.5,
+        "leverage": 8.0,
+        "demoability": 8.5
+      },
+      "slug": "onus-paired-agent-gate",
+      "why_now": "Released Dec 13, 2026 (arXiv:2612.21080) with Apache-2.0 offline-reproducible Python code at github.com/AIDAChip-Inc/Onus, Onus proves naive best-of-N self-improvement accepts pure noise 30%-58% of the time and cuts false wins to 0.07%-0.81% via pre-registered paired statistical gates and negative controls.",
+      "vertical_slice_idea": "Build an interactive Onus False-Win Simulator & Paired Gate Workbench (MOCK_MODE=1 multi-vendor mock jury + exact binomial/McNemar paired evaluator) that lets users test candidate prompt/skill revisions and visually inspect fail-to-pass flips, negative-control regressions, and statistical acceptance gates."
+    }
+  ]
+}
