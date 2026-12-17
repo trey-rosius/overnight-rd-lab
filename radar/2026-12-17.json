@@ -1,6 +1,6 @@
 {
   "date": "2026-12-17",
-  "generated_at": "2026-12-17T10:50:00Z",
+  "generated_at": "2026-12-17T11:05:00Z",
   "rubric_version": "1.0",
   "build_gate": 8.0,
   "top_score": 8.77,
@@ -17,7 +17,7 @@
         "demoability": 8.5
       },
       "slug": "adk-app-to-mcp-router",
-      "why_now": "Released on 2026-12-17, Google ADK Python v2.17.0 introduces full App export via to_mcp_server, batched multi-question ClassifierNode routing, and zero-reconnect live context updates (RunConfig.enable_live_context_updates). Developers can now package multi-agent apps as standard MCP servers with single-call routing and strong hackathon alignment (Open Agentic Web Challenge, open through Jan 11, 2027).",
+      "why_now": "Released on 2026-12-17, Google ADK Python v2.17.0 introduces full App export via to_mcp_server, batched multi-question ClassifierNode routing (defaulting GeminiDecisionsClassifier to Gemini Decision 2, launched Dec 15, 2026), and zero-reconnect live context updates (RunConfig.enable_live_context_updates). Developers can now package multi-agent apps as standard MCP servers with single-call routing and strong hackathon alignment (Open Agentic Web Challenge, open through Jan 11, 2027).",
       "vertical_slice_idea": "Build a local ADK-to-MCP Live Routing Studio: an ADK-compatible multi-question ClassifierNode router (intent, urgency, domain) exported as an MCP JSON-RPC server, paired with a local web inspector that sends MCP tool invocations, visualizes routing decisions and latency savings vs. sequential calls, and demonstrates live context updates without reconnecting using a deterministic mock provider (MOCK_MODE=1)."
     },
     {
