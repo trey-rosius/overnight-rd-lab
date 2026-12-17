@@ -1,0 +1,97 @@
+# Weighted 10-Point Scoring Rubric & Disqualifiers
+# Consumed by `.agents/skills/signal-scout/SKILL.md` and enforced by `AGENTS.md`
+
+version: "1.0"
+scale:
+  min: 0.0
+  max: 10.0
+
+gates:
+  build_threshold: 8.0
+  top_k_output: 3
+
+scoring_formula: >
+  weighted_score = round(
+    novelty * 0.25 +
+    buildability * 0.30 +
+    leverage * 0.25 +
+    demoability * 0.20,
+    2
+  )
+
+criteria:
+  novelty:
+    label: "Novelty"
+    weight: 0.25
+    description: >
+      Introduces a genuinely new primitive, protocol capability, architectural pattern,
+      or research technique rather than rehashing existing tutorials or CRUD wrappers.
+    anchors:
+      "2": "Minor incremental update or widely covered pattern with nothing fresh."
+      "5": "Interesting combination of known tools, moderately differentiated."
+      "8": "Newly released capability, protocol extension, or paper method with clear technical edge."
+      "10": "Breakthrough primitive or first-mover architecture that unlocks a previously impractical workflow."
+
+  buildability:
+    label: "Vertical-Slice Buildability in < 3 Hours"
+    weight: 0.30
+    description: >
+      Can an autonomous agent scope, implement, and verify a self-contained, end-to-end
+      working vertical slice locally with mockable fallbacks in under 3 hours?
+    anchors:
+      "2": "Requires heavy cloud provisioning, multi-day training, private SDKs, or massive datasets."
+      "5": "Buildable in parts, but needs fragile glue code or incomplete documentation."
+      "8": "Clean public API/spec/code; minimal vertical slice + automated verify.sh clearly achievable in 1-2.5 hours."
+      "10": "Self-contained, crisp contract, fast local runtime, and deterministic verification in under 90 minutes."
+
+  leverage:
+    label: "Commercial, Startup, or Developer-Community Leverage"
+    weight: 0.25
+    description: >
+      Solves a real developer or startup pain point with strong reuse potential,
+      hackathon/grant alignment, open-source traction, or clear productization path.
+    anchors:
+      "2": "Purely academic toy or niche curiosity with minimal real-world demand."
+      "5": "Useful internal utility for a small audience."
+      "8": "High-demand developer workflow, startup wedge, or active hackathon/grant track."
+      "10": "Immediate multiplier for AI/cloud builders with strong viral, OSS, or commercial pull."
+
+  demoability:
+    label: "Visual / Interactive Demoability"
+    weight: 0.20
+    description: >
+      Produces a compelling visual artifact — interactive UI, live trace/state graph,
+      side-by-side comparison, CLI TUI, or playable sandbox — that communicates value in 30 seconds.
+    anchors:
+      "2": "Headless script with plain log output and no obvious visual story."
+      "5": "Clean CLI or structured JSON report, understandable with explanation."
+      "8": "Interactive local web UI, live workflow visualizer, or rich animated trace."
+      "10": "Instant 'aha' interactive experience that screenshots and records effortlessly for a technical post."
+
+disqualifiers:
+  - id: generic_pdf_rag_wrapper
+    label: "Generic PDF/RAG Wrapper"
+    rule: >
+      Reject any idea whose core value is simply chunking PDFs/docs into a vector DB
+      and exposing a standard Q&A chatbot without a genuinely novel retrieval,
+      verification, or agentic execution primitive.
+  - id: paid_api_lockin_without_mock
+    label: "Paid-API-Only Lock-In Without Mockable Fallback"
+    rule: >
+      Reject any candidate that strictly requires live paid cloud accounts, paid proprietary
+      API keys, or non-reproducible hosted services with no clean local simulator, fixture,
+      or mockable adapter for deterministic offline verification.
+  - id: pure_news_no_buildable_angle
+    label: "Pure News Announcement With No Buildable Angle"
+    rule: >
+      Reject press releases, funding news, executive commentary, benchmarks without code,
+      or closed-waitlist product teasers that lack a concrete SDK, protocol spec, open repo,
+      or buildable developer artifact today.
+
+disqualifier_policy:
+  action: exclude_from_top_3
+  max_score_if_triggered: 0.0
+  note: >
+    If a candidate triggers any disqualifier, mark it disqualified during triage and
+    do not promote it into the buildable top 3 unless no other candidates exist (in which
+    case its score must remain < 8.0 so the build gate blocks execution).
