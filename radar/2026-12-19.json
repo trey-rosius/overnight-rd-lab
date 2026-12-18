@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-19",
+  "generated_at": "2026-12-18T23:14:27Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.03,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "Google ADK Python v1.40.0: Agent Tool & Config Security Hardening Break-and-Fix Lab",
+      "url": "https://github.com/google/adk-python/releases/tag/v1.40.0",
+      "category": "security_tutorial",
+      "score": 9.03,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.5,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "adk-security-hardening-lab",
+      "why_now": "Released on Dec 18, 2026, google/adk-python v1.40.0 (#8745) ships an 8-part agent security overhaul—adding SSRF IP-pinning and redirect blocking across RestApiTool/OpenAPIToolset/load_web_page/ComputerUseToolset, YAML/ruamel deserialization gadget blocking, whole-shell-token ExecuteBashTool allowlists, BigQuery SQL injection confinement, and legacy v0 session unpickling allowlists.",
+      "vertical_slice_idea": "Build a safe, local, offline ADK Agent Security Break-and-Fix Sandbox (Python + interactive web UI, MOCK_MODE=1) that replays 4 deterministic attack vectors (SSRF metadata redirect, YAML deserialization gadget, Bash allowlist prefix bypass, and legacy session unpickling gadget) against Vulnerable (v1.39.1-style) vs. Hardened (v1.40.0-style) tool guards with side-by-side policy diffs and block verdicts."
+    },
+    {
+      "title": "Pre-Q-Day Watch (arXiv:2612.25886): Dual-Exposure PQC TLS & P-256 CA Distrust Audit Workbench",
+      "url": "https://arxiv.org/html/2612.25886",
+      "category": "pqc",
+      "score": 8.9,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.0,
+        "leverage": 9.5,
+        "demoability": 8.5
+      },
+      "slug": "pre-q-day-pqc-tls-audit-lab",
+      "why_now": "Published Dec 16-17, 2026 (arXiv:2612.25886) with public code at github.com/spies-at-tamu/pre-q-day-watch alongside AWS's Dec 17 PQC acceleration guide, Pre-Q-Day Watch reveals that 3,307 of 13,116 top sites (25.2%) still chain to P-256 CA keys that Chrome, Edge, and Safari will distrust on March 15, 2027—even when they already negotiate X25519MLKEM768.",
+      "vertical_slice_idea": "Build a safe, offline Pre-Q-Day Dual-Exposure Grader & Remediation Lab (Python + web UI, MOCK_MODE=1) that inspects synthetic TLS 1.3 ServerHello transcripts and X.509 certificate chains (including AIA intermediate resolution), assigns Grade A/B/C/D across key-exchange vs. P-256 CA distrust exposure, exports a CycloneDX CBOM, and applies a one-click remediation diff to P-384/ML-DSA + X25519MLKEM768."
+    },
+    {
+      "title": "EvoGraph (arXiv:2612.28888): Evolution History Graph & Repo-Scoped SKILL.md Maintenance Guard",
+      "url": "https://arxiv.org/html/2612.28888",
+      "category": "ai_agents",
+      "score": 8.62,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 8.5,
+        "leverage": 8.5,
+        "demoability": 8.5
+      },
+      "slug": "evograph-skill-history-guard",
+      "why_now": "Published Dec 17-18, 2026 (arXiv:2612.28888) with full public code at github.com/xuanZH424/EvoGraph (updated Dec 18), EvoGraph solves coding-agent skill degeneration and cross-repository contamination via a typed Evolution History Graph (revision, derivation, consolidation edges) and repository-scope constraints—boosting SWE-bench Verified and Pro resolution rates by 6.90%-14.04%.",
+      "vertical_slice_idea": "Build a local EvoGraph SKILL.md History & Scope Guardrail Inspector (Python + interactive graph UI, MOCK_MODE=1) that models skills as versioned EHG nodes (general vs. repo-scoped), blocks cross-repo contamination and narrowing regressions against predecessor versions during simulated skill updates, and visualizes active/inactive skill lineage."
+    }
+  ]
+}
