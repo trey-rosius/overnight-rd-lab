@@ -1,11 +1,11 @@
 ---
 name: video-producer
-description: Read today's radar/YYYY-MM-DD.json and prototype SPEC/README, enforce the 8.0/10 gate, craft a 2-minute spoken narration script, queue an explainer job via JSON-RPC 2.0 on studio.educloud.academy, commit radar/YYYY-MM-DD-video.json on radar/YYYY-MM-DD, and sync to Google Drive.
+description: Read today's radar/YYYY-MM-DD.json and prototype SPEC/README, enforce the 8.0/10 gate, craft a 90-second (9:16) ElevenLabs-ready spoken narration script, queue an explainer job via JSON-RPC 2.0 on studio.educloud.academy, commit radar/YYYY-MM-DD-video.json on radar/YYYY-MM-DD, and sync to Google Drive.
 ---
 
 # Video Producer Skill
 
-Turn today's top-scoring overnight R&D signal (and, when built, its verified vertical-slice prototype) into a 2-minute `16:9` spoken-word explainer video job queued on `studio.educloud.academy`, record the job receipt in `radar/YYYY-MM-DD-video.json`, and sync a copy to Google Drive.
+Turn today's top-scoring overnight R&D signal (and, when built, its verified vertical-slice prototype) into a 90-second (`1.5`-minute) `9:16` vertical short-form explainer video job queued on `studio.educloud.academy`—where narration audio is rendered automatically via **ElevenLabs** (no manual voice recording required)—record the job receipt (including resolved `format`, `theme`, and `captions`) in `radar/YYYY-MM-DD-video.json`, and sync a copy to Google Drive.
 
 Always obey every guardrail in `AGENTS.md` (hard `>= 8.0/10` score gate, never push directly to `main`, never merge PRs, never commit or echo secrets/tokens).
 
@@ -32,18 +32,18 @@ Always obey every guardrail in `AGENTS.md` (hard `>= 8.0/10` score gate, never p
   2. Print a concise note explaining that no video job was queued because the top radar score was below `8.0/10`.
   3. Exit cleanly (`0`).
 
-### Step 3: Draft the 2-Minute Spoken Script & Grounded Sources
-Compose a tight **2-minute (`16:9`) spoken-word narration script** of **280–320 words** optimized for natural verbal delivery:
+### Step 3: Draft the 90-Second Vertical Spoken Script & Grounded Sources
+Compose a tight **90-second (`minutes: 1.5`, `9:16` vertical short-form) spoken-word narration script** of **200–240 words** paced for punchy vertical delivery and clean automated **ElevenLabs** voice rendering (`studio.educloud.academy` generates the voiceover automatically—do not add teleprompter cues or assume manual voice recording):
 
-- **10-second hook (~25–35 words)**: Open directly with why this release, protocol update, or paper matters *today* and what friction it removes for builders.
-- **Architectural walkthrough (~160–190 words)**: Explain how the core mechanism works using short, conversational spoken sentences.
-  - **Strict narration rules**:
+- **5-second hook (~15–20 words)**: Open immediately with a punchy, scroll-stopping statement of why this release, protocol update, or paper matters *today* and what friction it removes for builders.
+- **Architectural walkthrough (~125–155 words)**: Explain how the core mechanism works using tight, conversational spoken sentences tuned for vertical captions and smooth ElevenLabs cadence.
+  - **Strict ElevenLabs narration rules**:
     - Zero raw URLs (never write `https://...` or `github.com/...`).
-    - Zero Markdown syntax (no `#`, `**`, backticks, bullet prefixes, or code fences).
+    - Zero Markdown syntax (no `#`, `**`, backticks, bullet prefixes, or code fences) so ElevenLabs reads every word cleanly without stray punctuation or formatting artifacts.
     - Spell out or expand tricky acronyms/identifiers naturally for speech (e.g., "Agent Development Kit", "Model Context Protocol", "JSON R-P-C", "Classifier Node", "version two point seventeen").
-- **Concrete overnight takeaway (~70–95 words)**: Highlight what the overnight vertical slice proved in practice (offline mockable execution, live mode swap, verification results, or builder payoff) and close with a crisp takeaway.
-- **Word-count check**: Verify `script` is between **280 and 320 words** before calling the API.
-- **Editorial brief (`brief`)**: Write 2–3 sentences describing the editorial angle and visual focus for scene generation (e.g., architecture flow diagrams, live routing comparisons, before/after latency visuals).
+- **Concrete overnight takeaway (~55–70 words)**: Highlight what the overnight vertical slice proved in practice (offline mockable execution, live mode swap, verification results, or builder payoff) and close with a sharp final takeaway.
+- **Word-count check**: Verify `script` is between **200 and 240 words** before calling the API.
+- **Editorial brief (`brief`)**: Write 2–3 sentences describing the editorial angle and vertical `9:16` visual focus for scene generation (e.g., stacked architecture flow diagrams, before/after comparison cards, bold metric callouts).
 - **Sources (`sources`)**: Extract **1 to 3** grounded source objects from the radar item (and prototype `SPEC.md`/`README.md` when applicable):
   ```json
   [
@@ -65,7 +65,7 @@ Compose a tight **2-minute (`16:9`) spoken-word narration script** of **280–32
      exit 1
    }
    ```
-2. Build the JSON-RPC 2.0 request payload cleanly (using `jq` or `python3` to escape strings properly into a temporary file, never raw shell interpolation):
+2. Build the JSON-RPC 2.0 request payload cleanly (using `jq` or `python3` to escape strings properly into a temporary file, never raw shell interpolation). Always send `"format": "9:16"`, `"theme": "random"`, and `"captions": "random"` so `studio.educloud.academy` selects a fresh random background theme and caption style on every run while automatically rendering voiceover audio via ElevenLabs:
    ```json
    {
      "jsonrpc": "2.0",
@@ -77,9 +77,10 @@ Compose a tight **2-minute (`16:9`) spoken-word narration script** of **280–32
          "topic": "<concise video title>",
          "brief": "<2-3 sentence editorial angle and visual focus>",
          "script": "<full verbatim spoken narration>",
-         "minutes": 2,
-         "format": "16:9",
-         "theme": "auto",
+         "minutes": 1.5,
+         "format": "9:16",
+         "theme": "random",
+         "captions": "random",
          "sources": [
            {
              "url": "https://...",
@@ -107,6 +108,7 @@ Validate `/tmp/video-producer-response.json` strictly:
 - Confirm `result.jobId` is a non-empty string.
 - Confirm `result.status` is either `"queued"` or `"existing"`.
 - Read `result.studioUrl` (preserve string or `null` if omitted by the endpoint).
+- Read the returned `result.format`, `result.theme`, and `result.captions` fields (preserving the resolved values returned by `studio.educloud.academy`, or `null` if omitted by the endpoint).
 
 ### Step 6: Record Receipt on `radar/YYYY-MM-DD`, Push & Sync to Google Drive
 1. Never push directly to `main`. Switch to (or create from `origin/radar/${TODAY}` if it exists, else `origin/main`) branch `radar/${TODAY}`:
@@ -117,12 +119,15 @@ Validate `/tmp/video-producer-response.json` strictly:
      git checkout -B "radar/${TODAY}" origin/main
    fi
    ```
-2. Write `radar/${TODAY}-video.json` with valid, pretty-printed JSON containing all required keys:
+2. Write `radar/${TODAY}-video.json` with valid, pretty-printed JSON containing all required keys (including the returned `format`, `theme`, and `captions` fields):
    ```json
    {
      "jobId": "<result.jobId>",
      "status": "<queued|existing>",
      "studioUrl": "<result.studioUrl>",
+     "format": "<result.format>",
+     "theme": "<result.theme>",
+     "captions": "<result.captions>",
      "topic": "<concise video title>",
      "script": "<full verbatim spoken narration>",
      "idempotencyKey": "overnight-YYYY-MM-DD-<slug>"
@@ -152,4 +157,4 @@ Validate `/tmp/video-producer-response.json` strictly:
      gdrive mutate upload "radar/${TODAY}-video.json" --parent "$FOLDER_ID"
    fi
    ```
-5. Report `jobId`, `status`, `studioUrl`, `idempotencyKey`, branch/Draft PR URL, and Google Drive file ID in the final run summary.
+5. Report `jobId`, `status`, `studioUrl`, `format`, `theme`, `captions`, `idempotencyKey`, branch/Draft PR URL, and Google Drive file ID in the final run summary (noting that ElevenLabs voiceover audio is rendered automatically by `studio.educloud.academy`).
