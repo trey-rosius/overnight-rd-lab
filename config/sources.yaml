@@ -1,7 +1,7 @@
 # High-Signal Sources for the Overnight Autonomous R&D Lab
 # Consumed by `.agents/skills/signal-scout/SKILL.md`
 
-version: "1.0"
+version: "1.1"
 lookback_days: 7
 max_candidates_per_category: 10
 min_buildable_artifacts:
@@ -9,6 +9,7 @@ min_buildable_artifacts:
   - open_spec_or_protocol
   - public_code_repository
   - active_challenge_brief
+  - safe_local_security_simulation
 
 categories:
   cloud_platform_releases:
@@ -111,3 +112,89 @@ categories:
           - "https://www.ycombinator.com/rfs"
           - "https://www.anthropic.com/startups"
         keywords: ["grant", "credits", "request for startups", "fellowship", "developer fund"]
+
+  cybersecurity_exploits:
+    label: "Cybersecurity Exploits, Cloud/AI Breaches & Threat Intelligence"
+    priority: high
+    radar_category: cybersecurity
+    requirements:
+      concrete_cve_or_architecture_lesson: true
+      exclude_generic_fearmongering: true
+      safe_offline_simulation_only: true
+    sources:
+      - name: "CISA Known Exploited Vulnerabilities (KEV) Catalog & Alerts"
+        url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+        feed_url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+        secondary_url: "https://www.cisa.gov/news-events/cybersecurity-advisories"
+        keywords: ["KEV", "CVE", "zero-day", "RCE", "auth bypass", "cloud", "IAM", "advisory"]
+      - name: "Google Threat Intelligence / Project Zero & AWS Security Blog"
+        url: "https://cloud.google.com/blog/topics/threat-intelligence"
+        secondary_urls:
+          - "https://googleprojectzero.blogspot.com/"
+          - "https://aws.amazon.com/blogs/security/"
+        feed_url: "https://aws.amazon.com/blogs/security/feed/"
+        keywords: ["Project Zero", "Mandiant", "threat intelligence", "IAM", "KMS", "zero-day", "cloud breach", "exploit analysis"]
+      - name: "BleepingComputer & The Hacker News (Strict CVE / Cloud / AI Breach Filter)"
+        url: "https://www.bleepingcomputer.com/"
+        secondary_url: "https://thehackernews.com/"
+        feed_url: "https://www.bleepingcomputer.com/feed/"
+        filter_rule: >
+          Filter strictly for concrete CVEs, cloud/IAM/AI breaches, and actionable
+          architectural lessons — reject generic fearmongering, rumor pieces, or
+          non-technical incident recaps.
+        keywords: ["CVE", "cloud breach", "IAM", "AI security", "MCP", "supply chain", "patch", "misconfiguration"]
+
+  post_quantum_cryptography:
+    label: "Post-Quantum Cryptography (PQC) Standards, Migration & cs.CR Research"
+    priority: high
+    radar_category: pqc
+    requirements:
+      safe_offline_simulation_only: true
+    sources:
+      - name: "NIST CSRC Post-Quantum Cryptography & IR 8547 / FIPS 203-205 Guidance"
+        url: "https://csrc.nist.gov/projects/post-quantum-cryptography"
+        secondary_urls:
+          - "https://csrc.nist.gov/pubs/ir/8547/ipd"
+          - "https://csrc.nist.gov/pubs/fips/203/final"
+          - "https://csrc.nist.gov/pubs/fips/204/final"
+          - "https://csrc.nist.gov/pubs/fips/205/final"
+        keywords: ["PQC", "FIPS 203", "FIPS 204", "FIPS 205", "ML-KEM", "ML-DSA", "SLH-DSA", "IR 8547", "transition", "deprecation"]
+      - name: "AWS Cryptography / KMS ML-KEM & Cloudflare PQC Engineering Blogs"
+        url: "https://aws.amazon.com/blogs/security/category/security-identity-compliance/cryptography/"
+        secondary_url: "https://blog.cloudflare.com/tag/post-quantum/"
+        keywords: ["ML-KEM", "KMS", "AWS-LC", "TLS 1.3", "hybrid key exchange", "X25519MLKEM768", "post-quantum", "Cloudflare"]
+      - name: "arXiv cs.CR (Cryptography & Security) Papers with Public Code"
+        url: "https://arxiv.org/list/cs.CR/recent"
+        api_query: "https://export.arxiv.org/api/query?search_query=cat:cs.CR+AND+(all:post-quantum+OR+all:ML-KEM+OR+all:ML-DSA+OR+all:FIPS+OR+all:CBOM+OR+all:TLS+OR+all:agent+OR+all:prompt+injection)&sortBy=submittedDate&sortOrder=descending&max_results=25"
+        must_include_public_code: true
+        code_hosts: ["github.com", "gitlab.com", "huggingface.co"]
+        keywords: ["post-quantum", "ML-KEM", "ML-DSA", "hybrid TLS", "cryptography", "CBOM", "agent security", "github.com"]
+
+  security_tutorials_and_ai_sec:
+    label: "OWASP GenAI / Agentic Security, Purple-Team Tools & Hands-On Tutorials"
+    priority: high
+    radar_category: security_tutorial
+    requirements:
+      safe_offline_simulation_only: true
+    sources:
+      - name: "OWASP GenAI / Agentic Security Top 10 & MITRE ATLAS Updates"
+        url: "https://genai.owasp.org/"
+        secondary_urls:
+          - "https://atlas.mitre.org/"
+          - "https://github.com/mitre-atlas/atlas-data/releases"
+        keywords: ["OWASP GenAI", "Agentic Security", "LLM Top 10", "MITRE ATLAS", "prompt injection", "tool hijacking", "MCP security"]
+      - name: "Open-Source Purple-Team & Adversary Emulation Tools"
+        url: "https://github.com/DataDog/stratus-red-team/releases"
+        repo: "DataDog/stratus-red-team"
+        secondary_urls:
+          - "https://github.com/redcanaryco/atomic-red-team/releases"
+          - "https://github.com/RhinoSecurityLabs/cloudgoat"
+          - "https://github.com/BishopFox/iam-vulnerable"
+        keywords: ["Stratus Red Team", "Atomic Red Team", "purple team", "adversary emulation", "cloud misconfiguration", "IAM lab"]
+      - name: "Practical Cloud & AI Security Hands-On Tutorials"
+        url: "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+        secondary_urls:
+          - "https://cyclonedx.org/capabilities/cbom/"
+          - "https://openquantumsafe.org/"
+          - "https://hackingthe.cloud/"
+        keywords: ["IAM privilege escalation", "RAG prompt injection", "MCP defense", "CBOM", "cryptographic inventory", "hybrid TLS 1.3", "ML-KEM"]

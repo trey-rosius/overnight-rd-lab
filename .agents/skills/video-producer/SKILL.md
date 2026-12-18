@@ -1,6 +1,6 @@
 ---
 name: video-producer
-description: Read today's radar/YYYY-MM-DD.json (up to top 3 opportunities), filter by the 8.0/10 gate, craft a distinct 90-second (9:16) ElevenLabs-ready spoken script for each qualifying item, queue explainer jobs via JSON-RPC 2.0 on studio.educloud.academy, commit the videos receipt array in radar/YYYY-MM-DD-video.json on radar/YYYY-MM-DD, and sync to Google Drive.
+description: Read today's radar/YYYY-MM-DD.json (up to top 3 opportunities), filter by the 8.0/10 gate, craft a distinct 90-second (9:16) ElevenLabs-ready spoken script for each qualifying item (using the dedicated Security & PQC Script Format for cybersecurity, pqc, and security_tutorial items), queue explainer jobs via JSON-RPC 2.0 on studio.educloud.academy, commit the videos receipt array in radar/YYYY-MM-DD-video.json on radar/YYYY-MM-DD, and sync to Google Drive.
 ---
 
 # Video Producer Skill
@@ -20,7 +20,7 @@ Always obey every guardrail in `AGENTS.md` (hard `>= 8.0/10` score gate, never p
    - `origin/radar/${TODAY}:radar/${TODAY}.json` (`git show "origin/radar/${TODAY}:radar/${TODAY}.json"`)
    - `origin/main:radar/${TODAY}.json` (`git show "origin/main:radar/${TODAY}.json"`)
    - Local `radar/${TODAY}.json` if present on the active branch.
-4. Read up to the **top 3** opportunities (`opportunities[0..2]`), recording each item's 1-based `rank` (`1`, `2`, `3`), `title`, `url`, `score`, `breakdown`, `slug`, `why_now`, and `vertical_slice_idea`.
+4. Read up to the **top 3** opportunities (`opportunities[0..2]`), recording each item's 1-based `rank` (`1`, `2`, `3`), `title`, `url`, `category` (`ai_agents`, `cybersecurity`, `pqc`, `security_tutorial`, `cloud_serverless`; default to standard R&D format if omitted on legacy radar files), `score`, `breakdown`, `slug`, `why_now`, and `vertical_slice_idea`.
 5. Gather item-specific context:
    - **Rank #1**: Check whether the overnight prototype was built for its `slug` (checking `origin/lab/${TODAY}-${SLUG}`, `origin/main`, or local working tree) and, if present, read `prototypes/${TODAY}-${SLUG}/SPEC.md` and `prototypes/${TODAY}-${SLUG}/README.md` to ground the script in concrete architecture and verification results.
    - **Ranks #2 and #3**: Ground each script directly in its radar deep dive (`why_now`, `vertical_slice_idea`, `radar/${TODAY}.md` details, and source quotes).
@@ -33,19 +33,32 @@ Always obey every guardrail in `AGENTS.md` (hard `>= 8.0/10` score gate, never p
   3. Exit cleanly (`0`).
 
 ### Step 3: Draft Distinct 90-Second Vertical Spoken Scripts & Grounded Sources
-For **each qualifying opportunity** (up to 3), compose a distinct, tight **90-second (`minutes: 1.5`, `9:16` vertical short-form) spoken-word narration script** of **200–240 words** paced for punchy vertical delivery and clean automated **ElevenLabs** voice rendering (`studio.educloud.academy` generates the voiceover automatically—do not add teleprompter cues or assume manual voice recording):
+For **each qualifying opportunity** (up to 3), compose a distinct, tight **90-second (`minutes: 1.5`, `9:16` vertical short-form) spoken-word narration script** of **200–240 words** paced for punchy vertical delivery and clean automated **ElevenLabs** voice rendering (`studio.educloud.academy` generates the voiceover automatically—do not add teleprompter cues or assume manual voice recording).
 
-- **5-second hook (~15–20 words)**: Open immediately with a punchy, scroll-stopping statement of why this specific release, protocol update, or paper matters *today* and what friction it removes for builders.
+Choose the script structure based on the opportunity's `category`:
+
+#### A. Standard R&D Script Format (`ai_agents`, `cloud_serverless`, or uncategorized)
+- **0–5s Hook (~15–20 words)**: Open immediately with a punchy, scroll-stopping statement of why this specific release, protocol update, or paper matters *today* and what friction it removes for builders.
 - **Architectural walkthrough (~125–155 words)**: Explain how the core mechanism works using tight, short, conversational spoken sentences tuned for vertical captions and smooth ElevenLabs cadence.
-  - **Strict ElevenLabs narration rules**:
-    - Zero raw URLs (never write `https://...` or `github.com/...`).
-    - Zero Markdown syntax (no `#`, `**`, backticks, bullet prefixes, or code fences) so ElevenLabs reads every word cleanly without stray punctuation or formatting artifacts.
-    - Spell out or expand tricky acronyms/identifiers naturally for speech (e.g., "Agent Development Kit", "Model Context Protocol", "JSON R-P-C", "Classifier Node", "version two point seventeen").
 - **Concrete takeaway (~55–70 words)**:
   - For **Rank #1** (when built): highlight what the overnight vertical slice proved in practice (offline mockable execution, live mode swap, verification results, or builder payoff).
   - For **Ranks #2 and #3** (or Rank #1 if unbuilt): highlight the `vertical_slice_idea`, practical local/mockable build angle, and builder payoff.
+
+#### B. Security & PQC Script Format (`cybersecurity`, `pqc`, or `security_tutorial`)
+Whenever `category` is **`cybersecurity`**, **`pqc`**, or **`security_tutorial`**, use this dedicated three-beat structure:
+- **0–5s Hook (~15–20 words)**: Lead immediately with the real-world stakes — the exact CVE, breach mechanism, or quantum deadline (e.g., `"Harvest Now, Decrypt Later"` or the NIST IR 8547 / FIPS 203–205 transition timeline).
+- **Core Breakdown (~125–155 words)**: Explain *how* the attack or cryptographic shift works in plain, visual spoken language (no jargon walls) so Remotion's boards can animate the attack path or key exchange cleanly. Never include live exploit payloads or offensive instructions targeting external systems.
+- **Actionable Fix / Tutorial Takeaway (~55–70 words)**: End with the exact 1–2 concrete engineering fixes builders can apply today (e.g., enabling hybrid ML-KEM, patching a specific header/middleware or IAM policy, or running a CBOM scan), tying in the safe local break-and-fix simulation when built (Rank #1) or proposed (`vertical_slice_idea`).
+
+#### Shared Narration, Brief & Source Rules (All Categories)
+- **Strict ElevenLabs narration rules**:
+  - Zero raw URLs (never write `https://...` or `github.com/...`).
+  - Zero Markdown syntax (no `#`, `**`, backticks, bullet prefixes, or code fences) so ElevenLabs reads every word cleanly without stray punctuation or formatting artifacts.
+  - Spell out or expand tricky acronyms, version numbers, and CVE/FIPS identifiers naturally for speech (e.g., `"Agent Development Kit"`, `"Model Context Protocol"`, `"JSON R-P-C"`, `"C-V-E twenty twenty-six..."`, `"M-L-KEM"`, `"T-L-S one point three"`, `"C-BOM"`, `"FIPS two oh three"`).
 - **Word-count check**: Verify **each** `script` is between **200 and 240 words** before calling the API.
-- **Editorial brief (`brief`)**: Write 2–3 sentences per item describing the editorial angle and vertical `9:16` visual focus for scene generation (e.g., stacked architecture flow diagrams, before/after comparison cards, bold metric callouts).
+- **Editorial brief (`brief`)**: Write 2–3 sentences per item describing the editorial angle and vertical `9:16` visual focus for Remotion scene generation:
+  - For standard R&D items: stacked architecture flow diagrams, before/after comparison cards, bold metric callouts.
+  - For `cybersecurity` / `pqc` / `security_tutorial` items: step-by-step attack-path flow boards, vulnerable vs. patched config diff cards, hybrid TLS 1.3 + ML-KEM key-exchange diagrams, or CBOM risk inventory callouts.
 - **Sources (`sources`)**: Extract **1 to 3** grounded source objects from that specific radar item (plus prototype `SPEC.md`/`README.md` for Rank #1 when applicable):
   ```json
   [
@@ -130,6 +143,7 @@ Validate each `/tmp/video-producer-response-${RANK}.json` strictly:
        {
          "rank": 1,
          "slug": "<slug>",
+         "category": "<ai_agents|cybersecurity|pqc|security_tutorial|cloud_serverless>",
          "topic": "<concise video title>",
          "jobId": "<result.jobId>",
          "status": "<queued|existing>",
@@ -167,4 +181,4 @@ Validate each `/tmp/video-producer-response-${RANK}.json` strictly:
      gdrive mutate upload "radar/${TODAY}-video.json" --parent "$FOLDER_ID"
    fi
    ```
-5. Report a per-video summary (`rank`, `slug`, `topic`, `jobId`, `status`, `format`, `theme`, `captions`, `studioUrl`, `idempotencyKey`), the branch/Draft PR URL, and the Google Drive file ID in the final run summary (noting that ElevenLabs voiceover audio is rendered automatically by `studio.educloud.academy`).
+5. Report a per-video summary (`rank`, `slug`, `category`, `topic`, `jobId`, `status`, `format`, `theme`, `captions`, `studioUrl`, `idempotencyKey`), the branch/Draft PR URL, and the Google Drive file ID in the final run summary (noting that ElevenLabs voiceover audio is rendered automatically by `studio.educloud.academy`).

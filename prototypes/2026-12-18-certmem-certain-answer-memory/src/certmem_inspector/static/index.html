@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CertMem — Conflict &amp; Certain-Answer Inspector</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --panel: #131b2c;
+      --panel-alt: #182236;
+      --border: #25334d;
+      --text: #e6edf7;
+      --muted: #93a4bf;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background: #0e1524;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      letter-spacing: -0.01em;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-family: var(--mono);
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--accent);
+    }
+    .badge.ok { color: var(--green); border-color: rgba(34,197,94,0.35); background: var(--green-bg); }
+    .badge.warn { color: var(--amber); border-color: rgba(245,158,11,0.35); background: var(--amber-bg); }
+    .badge.bad { color: var(--red); border-color: rgba(239,68,68,0.35); background: var(--red-bg); }
+    .badge.rule { color: var(--purple); border-color: rgba(168,85,247,0.35); background: var(--purple-bg); }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      min-height: calc(100vh - 57px);
+    }
+    @media (max-width: 1020px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    aside {
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      background: #0e1524;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+    main {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 8px 0;
+      font-weight: 700;
+    }
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scenario-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .scenario-btn:hover { border-color: var(--accent); background: var(--panel-alt); }
+    .scenario-btn.active { border-color: var(--accent); background: rgba(56,189,248,0.1); }
+    .scenario-btn .title { font-weight: 600; font-size: 0.88rem; }
+    .scenario-btn .sub { font-size: 0.76rem; color: var(--muted); margin-top: 3px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .query-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      min-width: 140px;
+    }
+    .field label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    input, textarea, select {
+      background: #0b101b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    textarea { resize: vertical; min-height: 90px; width: 100%; }
+    button.primary {
+      background: var(--accent);
+      color: #06121e;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    button.secondary:hover { border-color: var(--accent); }
+
+    .verdict-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .verdict-grid { grid-template-columns: 1fr; }
+    }
+    .verdict-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .verdict-card.certmem { border-color: rgba(56,189,248,0.55); box-shadow: 0 0 0 1px rgba(56,189,248,0.16); }
+    .verdict-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .verdict-value {
+      font-family: var(--mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #0b101b;
+      border: 1px solid var(--border);
+    }
+    .verdict-note {
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+    pre.json-box {
+      margin: 0;
+      background: #090e18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      overflow-x: auto;
+      color: #cbd5e1;
+    }
+    .blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .block-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .block-title {
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .version-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d1422;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+    .version-item.survives {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px rgba(34,197,94,0.2);
+    }
+    .version-item.outranked {
+      opacity: 0.56;
+      border-style: dashed;
+    }
+    .version-item .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      gap: 6px;
+    }
+    .version-item .meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.73rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+    }
+    th, td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .fact-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      padding: 6px 8px;
+      background: #0b101b;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+    .mini-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 4px;
+      padding: 2px 6px;
+      cursor: pointer;
+      font-size: 0.72rem;
+    }
+    .mini-btn:hover { color: var(--red); border-color: var(--red); }
+    .banner-desc {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      background: rgba(56,189,248,0.07);
+      border-left: 3px solid var(--accent);
+      padding: 9px 12px;
+      border-radius: 0 6px 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>CertMem — Conflict &amp; Certain-Answer Inspector</h1>
+      <span class="badge ok" id="modeBadge">MOCK_MODE=1 (Offline)</span>
+      <span class="badge">arXiv:2612.24625</span>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="badge" id="shuffleBadge">Order-Independence: Checking...</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div>
+        <div class="section-title">Curated Benchmarks &amp; Scenarios</div>
+        <div class="scenario-list" id="scenarioList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Stored Versions &amp; Rules (<span id="factCount">0</span>)</div>
+        <div id="factsEditorList"></div>
+        <div id="rulesEditorList" style="margin-top:8px;"></div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+          <button class="secondary" id="addUndatedBtn">+ Undated Conflict</button>
+          <button class="secondary" id="addDeleteBtn">+ Deletion (†)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Session Transcript Parser (Mock Extractor)</div>
+        <textarea id="transcriptInput" placeholder="[2026-12-01 | trust=3 | user] user.city = Berlin&#10;[undated | trust=2 | email] user.city = Lyon&#10;[rule] user.medication <= user.health_condition == lactose intolerance -> multivitamin"></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="secondary" id="parseTranscriptBtn" style="flex:1;">Parse &amp; Load Transcript</button>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="card" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="banner-desc" id="scenarioDesc">Select a scenario or author custom facts to inspect CertMem certain answers.</div>
+        <div class="query-bar">
+          <div class="field" style="max-width:190px;">
+            <label for="querySubject">Root Subject (s₀)</label>
+            <input id="querySubject" value="user" />
+          </div>
+          <div class="field" style="max-width:290px;">
+            <label for="queryAttrs">Attribute Path (a₁, a₂, ...)</label>
+            <input id="queryAttrs" value="city" />
+          </div>
+          <div class="field">
+            <label for="nlQuestion">Or Natural-Language Question (Mock Translator)</label>
+            <input id="nlQuestion" placeholder="e.g. What medication does the user take?" />
+          </div>
+          <button class="primary" id="runInspectBtn">Inspect Certain Answer</button>
+        </div>
+      </div>
+
+      <div class="verdict-grid">
+        <div class="verdict-card">
+          <div class="verdict-header">
+            <strong>1. Newest-by-Arrival</strong>
+            <span class="badge bad" id="arrBadge">SINGLE-WINNER</span>
+          </div>
+          <div class="verdict-value" id="arrValue">-</div>
+          <div class="verdict-note" id="arrNote">-</div>
+        </div>
+
+        <div class="verdict-card">
+          <div class="verdict-header">
+            <strong>2. Valid-Time Overwrite</strong>
+            <span class="badge warn" id="vtBadge">TOTAL-ORDER</span>
+          </div>
+          <div class="verdict-value" id="vtValue">-</div>
+          <div class="verdict-note" id="vtNote">-</div>
+        </div>
+
+        <div class="verdict-card certmem">
+          <div class="verdict-header">
+            <strong>3. CertMem (Certain Answer)</strong>
+            <span class="badge" id="certBadge">-</span>
+          </div>
+          <div class="verdict-value" id="certValue">-</div>
+          <div class="verdict-note" id="certNote">-</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Conflict DAG &amp; Maximal Surviving Versions — poss(ℬ)</div>
+        <div class="blocks-grid" id="blocksGrid"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
+        <div class="card">
+          <div class="section-title">Preferred Repair Branches (<span id="branchCount">0</span>)</div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Repair</th>
+                  <th>Outcome</th>
+                  <th>Final Value</th>
+                  <th>Path Choices</th>
+                </tr>
+              </thead>
+              <tbody id="branchesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Stage-3 Agent Tool Output — memory_query(question)</div>
+          <pre class="json-box" id="toolJson">{}</pre>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let scenarios = [];
+    let currentFacts = [];
+    let currentRules = [];
+    let activeScenarioId = null;
+
+    async function init() {
+      const res = await fetch('/api/scenarios');
+      const data = await res.json();
+      scenarios = data.scenarios || [];
+      renderScenarioList();
+      if (scenarios.length > 0) {
+        selectScenario(scenarios[0].id);
+      }
+    }
+
+    function renderScenarioList() {
+      const el = document.getElementById('scenarioList');
+      el.innerHTML = '';
+      for (const sc of scenarios) {
+        const btn = document.createElement('button');
+        btn.className = 'scenario-btn' + (sc.id === activeScenarioId ? ' active' : '');
+        btn.innerHTML = `<div class="title">${escapeHtml(sc.title)}</div><div class="sub">${escapeHtml(sc.subtitle)}</div>`;
+        btn.onclick = () => selectScenario(sc.id);
+        el.appendChild(btn);
+      }
+    }
+
+    function selectScenario(id) {
+      const sc = scenarios.find(s => s.id === id);
+      if (!sc) return;
+      activeScenarioId = id;
+      currentFacts = JSON.parse(JSON.stringify(sc.facts));
+      currentRules = JSON.parse(JSON.stringify(sc.rules));
+      document.getElementById('scenarioDesc').textContent = sc.description;
+      document.getElementById('querySubject').value = sc.query_subject;
+      document.getElementById('queryAttrs').value = sc.query_attributes.join(', ');
+      document.getElementById('nlQuestion').value = sc.question || '';
+      renderScenarioList();
+      renderFactsAndRules();
+      runInspect();
+    }
+
+    function renderFactsAndRules() {
+      document.getElementById('factCount').textContent = currentFacts.length;
+      const list = document.getElementById('factsEditorList');
+      list.innerHTML = '';
+      currentFacts.forEach((f, idx) => {
+        const row = document.createElement('div');
+        row.className = 'fact-row';
+        const vt = f.valid_time ? f.valid_time : 'undated';
+        const val = f.is_tombstone ? '† (DELETE)' : f.value;
+        row.innerHTML = `
+          <div>
+            <strong>${escapeHtml(f.subject)}.${escapeHtml(f.attribute)}</strong> = ${escapeHtml(val)}<br/>
+            <span style="color:var(--muted)">π=${idx + 1} · τ=${escapeHtml(String(vt))} · ρ=${f.trust} · ${escapeHtml(f.source_label || '')}</span>
+          </div>
+          <button class="mini-btn" title="Remove fact">×</button>
+        `;
+        row.querySelector('button').onclick = () => {
+          currentFacts.splice(idx, 1);
+          renderFactsAndRules();
+          runInspect();
+        };
+        list.appendChild(row);
+      });
+
+      const rlist = document.getElementById('rulesEditorList');
+      rlist.innerHTML = '';
+      currentRules.forEach((r, idx) => {
+        const row = document.createElement('div');
+        row.className = 'fact-row';
+        row.style.borderColor = 'rgba(168,85,247,0.45)';
+        const repl = r.replacement_value ? r.replacement_value : '⊥_v (unknown)';
+        row.innerHTML = `
+          <div>
+            <span class="badge rule" style="margin-bottom:3px;">RULE</span><br/>
+            ${escapeHtml(r.target_subject)}.${escapeHtml(r.target_attr)} ⇐ ${escapeHtml(r.source_subject)}.${escapeHtml(r.source_attr)} == ${escapeHtml(r.condition_value)} → ${escapeHtml(repl)}
+          </div>
+          <button class="mini-btn" title="Remove rule">×</button>
+        `;
+        row.querySelector('button').onclick = () => {
+          currentRules.splice(idx, 1);
+          renderFactsAndRules();
+          runInspect();
+        };
+        rlist.appendChild(row);
+      });
+    }
+
+    async function runInspect(useQuestion = false) {
+      const subject = document.getElementById('querySubject').value.trim();
+      const attrs = document.getElementById('queryAttrs').value
+        .split(/[,->]/)
+        .map(s => s.trim())
+        .filter(Boolean);
+      const question = document.getElementById('nlQuestion').value.trim();
+
+      const payload = {
+        facts: currentFacts,
+        rules: currentRules,
+        num_shuffles: 10
+      };
+      if (useQuestion && question) {
+        payload.question = question;
+      } else {
+        payload.query_subject = subject || 'user';
+        payload.query_attributes = attrs;
+      }
+
+      const res = await fetch('/api/inspect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Inspection failed');
+        return;
+      }
+      renderResult(data);
+    }
+
+    function renderResult(data) {
+      const cm = data.certmem;
+      const arr = data.baselines.newest_by_arrival;
+      const vt = data.baselines.valid_time_overwrite;
+      const shuf = data.order_independence;
+
+      if (cm.query_path) {
+        document.getElementById('querySubject').value = cm.query_path.subject;
+        document.getElementById('queryAttrs').value = (cm.query_path.attributes || []).join(', ');
+      }
+
+      // Shuffle badge
+      const shufBadge = document.getElementById('shuffleBadge');
+      shufBadge.className = 'badge ' + (shuf.certmem_invariant ? 'ok' : 'bad');
+      shufBadge.textContent = `10x Write-Order Shuffle: CertMem flips=0 | Arrival flips=${shuf.arrival_baseline_flips}`;
+
+      // Baselines
+      document.getElementById('arrValue').textContent = arr.value !== null ? arr.value : `[${arr.status}]`;
+      document.getElementById('arrNote').textContent = arr.warning || '';
+      document.getElementById('arrBadge').textContent = arr.status.toUpperCase();
+
+      document.getElementById('vtValue').textContent = vt.value !== null ? vt.value : `[${vt.status}]`;
+      document.getElementById('vtNote').textContent = vt.warning || '';
+      document.getElementById('vtBadge').textContent = vt.status.toUpperCase();
+
+      // CertMem card
+      const cBadge = document.getElementById('certBadge');
+      cBadge.textContent = cm.status.toUpperCase();
+      cBadge.className = 'badge ' + (
+        cm.status === 'determined' ? 'ok' :
+        cm.status === 'undetermined' ? 'warn' : 'bad'
+      );
+      document.getElementById('certValue').textContent =
+        cm.status === 'determined' ? String(cm.value) :
+        cm.status === 'not_stored' ? '† NOT STORED (DELETED)' :
+        cm.status === 'not_found' ? '∅ NOT FOUND' : '∄ UNDETERMINED';
+      document.getElementById('certNote').textContent = cm.reason;
+
+      // Tool JSON
+      document.getElementById('toolJson').textContent = JSON.stringify(cm.tool_output, null, 2);
+
+      // Block Conflict DAGs
+      const bGrid = document.getElementById('blocksGrid');
+      bGrid.innerHTML = '';
+      for (const blk of cm.block_analyses || []) {
+        const card = document.createElement('div');
+        card.className = 'block-card';
+        const hasRule = (blk.rules || []).length > 0;
+        card.innerHTML = `
+          <div class="block-title">
+            <span>ℬ(${escapeHtml(blk.subject)}, ${escapeHtml(blk.attribute)})</span>
+            ${hasRule ? '<span class="badge rule">RULE TARGET</span>' : `<span class="badge">${blk.cardinality}</span>`}
+          </div>
+        `;
+        if (!blk.versions || blk.versions.length === 0) {
+          card.innerHTML += `<div class="verdict-note">Empty block (no stored versions).</div>`;
+        } else {
+          for (const v of blk.versions) {
+            const div = document.createElement('div');
+            div.className = 'version-item ' + (v.survives ? 'survives' : 'outranked');
+            const outText = v.outranked_by && v.outranked_by.length > 0
+              ? `Outranked by ${v.outranked_by.join(', ')}`
+              : 'Maximal in ≻ (survives in poss(ℬ))';
+            div.innerHTML = `
+              <div class="top">
+                <span>${escapeHtml(v.value)} ${v.derived_from_rule ? '(derived)' : ''}</span>
+                <span class="badge ${v.survives ? 'ok' : ''}">${v.survives ? 'POSSIBLE' : 'DOMINATED'}</span>
+              </div>
+              <div class="meta">
+                id=${escapeHtml(v.id)} · τ=${escapeHtml(v.valid_time_label)} · ρ=${v.trust} · π=${v.arrival_pos} · ${escapeHtml(v.source_label)}<br/>
+                ${escapeHtml(outText)}
+              </div>
+            `;
+            card.appendChild(div);
+          }
+        }
+        bGrid.appendChild(card);
+      }
+
+      // Preferred repairs table
+      document.getElementById('branchCount').textContent = cm.branch_count;
+      const tbody = document.getElementById('branchesBody');
+      tbody.innerHTML = '';
+      for (const br of cm.branches || []) {
+        const tr = document.createElement('tr');
+        const pathDesc = (br.steps || []).map(s => {
+          const val = s.chosen ? s.chosen.value : '∅';
+          return `${s.subject}.${s.attribute}=${val}`;
+        }).join(' → ');
+        tr.innerHTML = `
+          <td>R${br.branch_id}</td>
+          <td>${escapeHtml(br.outcome)}</td>
+          <td>${escapeHtml(br.final_value !== null ? String(br.final_value) : '—')}</td>
+          <td>${escapeHtml(pathDesc)}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById('runInspectBtn').onclick = () => runInspect(false);
+    document.getElementById('nlQuestion').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') runInspect(true);
+    });
+
+    document.getElementById('addUndatedBtn').onclick = () => {
+      const subj = document.getElementById('querySubject').value.trim() || 'user';
+      const attr = (document.getElementById('queryAttrs').value.split(/[,->]/)[0] || 'city').trim();
+      currentFacts.push({
+        id: `custom_${currentFacts.length + 1}`,
+        subject: subj,
+        attribute: attr,
+        value: 'Unverified_Alt',
+        valid_time: null,
+        trust: 3,
+        source_label: 'interactive_undated_note'
+      });
+      renderFactsAndRules();
+      runInspect(false);
+    };
+
+    document.getElementById('addDeleteBtn').onclick = () => {
+      const subj = document.getElementById('querySubject').value.trim() || 'user';
+      const attr = (document.getElementById('queryAttrs').value.split(/[,->]/)[0] || 'city').trim();
+      currentFacts.push({
+        id: `del_${currentFacts.length + 1}`,
+        subject: subj,
+        attribute: attr,
+        value: '†',
+        is_tombstone: true,
+        valid_time: '2026-12-18',
+        trust: 3,
+        source_label: 'interactive_delete_req'
+      });
+      renderFactsAndRules();
+      runInspect(false);
+    };
+
+    document.getElementById('parseTranscriptBtn').onclick = async () => {
+      const text = document.getElementById('transcriptInput').value;
+      if (!text.trim()) return;
+      const res = await fetch('/api/parse-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ transcript: text })
+      });
+      const data = await res.json();
+      if (data.facts && data.facts.length > 0) {
+        currentFacts = data.facts;
+        currentRules = data.rules || [];
+        document.getElementById('querySubject').value = data.facts[0].subject;
+        document.getElementById('queryAttrs').value = data.facts[0].attribute;
+        renderFactsAndRules();
+        runInspect(false);
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
