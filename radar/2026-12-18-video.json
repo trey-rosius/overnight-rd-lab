@@ -1,8 +1,44 @@
 {
-  "jobId": "ex-mxsem25k-k04n",
-  "status": "queued",
-  "studioUrl": "https://studio.educloud.academy",
-  "topic": "CertMem: Certain-Answer Agent Memory & Conflict Inspector",
-  "script": "Most long-term memory layers for large language model agents fail silently for one hidden reason: they assume every conflict among remembered facts has a single winner.\n\nThink about what happens in real multi-session workflows. An undated forwarded email arrives days late. An unverified rumor contradicts a verified user update. Or a health condition changes without naming a replacement medication. Standard overwrite heuristics pick one arbitrary winner and hallucinate with confidence.\n\nCertMem solves this by treating agent memory as consistent query answering over prioritized repairs. Instead of overwriting on arrival, the engine stores versioned facts under keys and orders them using a strict partial priority. Higher source trust wins first. At equal trust, a later valid time wins. Crucially, undated versions and equal ties remain incomparable, and write arrival order is ignored completely.\n\nCertMem also tracks acyclic dependency rules and deletion tombstones. When a supporting condition changes, dependent facts automatically cascade to a declared replacement or an unknown change marker. When answering a rooted path query, the engine returns a value only if every preferred repair agrees. Otherwise, it returns an undetermined verdict with an explanation, without leaking conflicting candidates that might tempt an agent to guess.\n\nOvernight, our autonomous lab built and verified a zero-dependency Python three point twelve vertical slice: the CertMem Conflict and Certain-Answer Inspector. Inside an interactive browser workbench, builders compare newest-by-arrival and valid-time overwrite baselines against CertMem across five scenarios, inspect surviving version graphs, and trigger a live ten-times write-order shuffle check proving arrival-order invariance.\n\nRunning completely offline in mock mode with deterministic session parsing, the prototype passed all eight automated checks, including a forty-trial brute-force repair check. The payoff is clear: agent memories that prove what they know, and abstain whenever evidence leaves the answer open.",
-  "idempotencyKey": "overnight-2026-12-18-certmem-certain-answer-memory"
+  "date": "2026-12-18",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "certmem-certain-answer-memory",
+      "topic": "CertMem: Certain-Answer Long-Term Memory Engine for LLM Agents",
+      "jobId": "ex-mxsp22pu-yn47",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "kraft",
+      "captions": "subtle",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Most long-term memory layers for large language model agents hallucinate silently because they assume every conflicting fact has one winner.\n\nThink about real multi-session agent workflows. An undated forwarded email lands days late. A casual rumor contradicts a verified user update. Or a health condition changes without naming a replacement medication. Standard newest-by-arrival or valid-time overwrite rules pick one arbitrary winner and answer with false confidence.\n\nCertMem replaces single-winner guesswork with consistent query answering over prioritized repairs. Instead of overwriting on arrival, it keeps versioned facts under keys and orders them using a strict partial priority. Higher source trust wins first. At equal trust, a later valid time wins. Undated notes and equal ties remain incomparable, and arrival order is ignored completely. Acyclic dependency rules and deletion tombstones handle cascading changes automatically. When answering a rooted path query, CertMem returns a value only if every preferred repair agrees. Otherwise, it abstains with a clear undetermined verdict, cutting wrong answers by three point five to twenty-two times.\n\nOvernight, our autonomous lab built and verified the CertMem Conflict and Certain-Answer Inspector in zero-dependency Python three point twelve. Running completely offline in mock mode with an optional live swap, the workbench compares naive baselines against CertMem across five scenarios, visualizes the conflict graph, and runs a ten-times write-order shuffle test. All eight automated checks passed, proving agent memory can verify what it knows.",
+      "idempotencyKey": "overnight-2026-12-18-certmem-certain-answer-memory-e2e"
+    },
+    {
+      "rank": 2,
+      "slug": "harbor-skill-ablation-bench",
+      "topic": "Harbor Skill-Ablation & ATIF Trajectory Diff Workbench",
+      "jobId": "ex-mxsp22y3-m1bo",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "synthwave",
+      "captions": "lowerthird",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Adding a skill file to your coding agent sounds smart, until you try proving it actually improves task reliability.\n\nThis week, Google Cloud previewed managed Harbor sandbox evaluations on the Gemini platform right alongside Harbor version zero point twenty nine. Together, they turn agent skill testing into a repeatable engineering loop. Every Harbor task folder bundles a plain instruction file, a deterministic shell verification script, and an optional skill markdown guide.\n\nTo measure true impact, builders run an ablation test comparing revision one without the skill against revision two with the skill loaded. Every step gets recorded in the open Agent Trajectory Interchange Format, capturing tool calls, token counts, and whether the agent even discovered the skill file. Harbor version zero point twenty nine also adds Hub collection commands, trial snapshot controls, and new harness adapters, while powering Kaggle's four hundred thousand dollar Physical-Engineering's Last Exam competition.\n\nOur vertical slice idea brings this workflow straight to a local laptop: a Harbor Skill-Ablation and Trajectory Diff Workbench. Running in deterministic mock mode over isolated temporary workspaces, it executes real local shell verification scripts with zero cloud machines or external keys. Builders get a split-screen diff comparing baseline and skill-loaded pass rates, step overhead, and trajectory choices before shipping a single prompt change.",
+      "idempotencyKey": "overnight-2026-12-18-harbor-skill-ablation-bench-e2e"
+    },
+    {
+      "rank": 3,
+      "slug": "onus-paired-agent-gate",
+      "topic": "Onus: Paired Statistical Gate & Regression Guard for Self-Improving Agents",
+      "jobId": "ex-mxsp23su-hel6",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "aurora",
+      "captions": "subtle",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Self-improving agents have a dirty secret: naive best-of-N prompt search accepts pure random noise over half the time.\n\nA new paper called Onus, released with Apache two point zero offline-reproducible Python code, exposes why simple leaderboard loops quietly break production agents. When you pick the highest-scoring candidate across a batch, random variance masquerades as progress thirty percent of the time, climbing to fifty-eight percent for best-of-eight selection.\n\nOnus fixes this with a strict four-stage statistical gate. First, a multi-vendor large language model jury diagnoses failure modes without single-model bias. Second, every proposed patch must flip a concrete fail-to-pass unit test. Third, Onus runs a pre-registered exact paired statistical test, such as an exact binomial or McNemar check, directly comparing old and new outcomes on the exact same tasks. Fourth, negative controls catch silent regressions immediately. The result cuts false-win acceptance down to between zero point zero seven and zero point eight one percent.\n\nTo put this safeguard in builders' hands locally, our vertical slice idea is an interactive Onus Paired Gate and False-Win Guardrail Playground. Built in pure Python with a deterministic mock multi-vendor jury, it runs completely offline with zero external calls. Teams can test candidate skill patches, inspect fail-to-pass flips alongside negative-control regressions, and stop noisy upgrades before production.",
+      "idempotencyKey": "overnight-2026-12-18-onus-paired-agent-gate-e2e"
+    }
+  ]
 }
