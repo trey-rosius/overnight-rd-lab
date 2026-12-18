@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-18",
+  "generated_at": "2026-12-18T08:09:00Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.12,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "Accelerated PQC Migration: TLS 1.3 X25519MLKEM768, P-256 CA Distrust & CBOM Readiness Lab",
+      "url": "https://aws.amazon.com/blogs/security/accelerating-pqc-migration-on-aws/",
+      "category": "pqc",
+      "score": 9.12,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.0,
+        "leverage": 9.5,
+        "demoability": 9.0
+      },
+      "slug": "pqc-tls-mlkem-ca-cbom-lab",
+      "why_now": "On Dec 16, 2026 AWS detailed its accelerated PQC rollout (KMS ML-KEM/ML-DSA, Private CA + IAM Roles Anywhere PQ auth, CloudTrail/ELB TLS key-exchange logging, March 2027 public-endpoint target), days after Cloudflare's Dec 11 domain-upgrade guide highlighted Windows distrusting P-256 CA certs on Feb 23, 2027 and Chrome/Edge/Apple on Mar 15, 2027 plus TLS 1.3 X25519MLKEM768 negotiated-group rules.",
+      "vertical_slice_idea": "Build a safe, offline PQC Readiness & Hybrid TLS 1.3 Break-and-Fix Workbench (Python + web UI, MOCK_MODE=1) that scans synthetic X.509 cert chains and TLS configs into a CycloneDX CBOM, flags Feb/Mar 2027 P-256 CA distrust and classical-only X25519 fallbacks, and applies a one-click fix to P-384/ML-DSA + X25519MLKEM768."
+    },
+    {
+      "title": "CISA KEV CVE-2025-29927: Next.js Middleware Auth-Bypass Break-and-Fix Lab",
+      "url": "https://www.cisa.gov/news-events/alerts/2026/12/16/cisa-adds-22-known-exploited-vulnerabilities-catalog",
+      "category": "cybersecurity",
+      "score": 8.9,
+      "breakdown": {
+        "novelty": 8.0,
+        "buildability": 9.5,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "cisa-kev-nextjs-middleware-bypass-lab",
+      "why_now": "On Dec 16, 2026 CISA added 22 actively exploited flaws to its KEV Catalog—including critical CVSS 9.1 Vercel Next.js middleware authorization bypass CVE-2025-29927 (federal remediation due Dec 19, 2026 under BOD 26-04), where an external spoofed x-middleware-subrequest header skips authentication middleware on self-hosted instances.",
+      "vertical_slice_idea": "Build a safe, local, offline HTTP Middleware Auth-Bypass Break-and-Fix Sandbox (MOCK_MODE=1) that reproduces how an untrusted x-middleware-subrequest header skips route protection on a local mock app, then toggles patched internal-header scrubbing and reverse-proxy edge rules to verify 401/403 enforcement."
+    },
+    {
+      "title": "CertMem: Certain-Answer Long-Term Memory Engine for LLM Agents",
+      "url": "https://arxiv.org/html/2612.24625",
+      "category": "ai_agents",
+      "score": 8.88,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.0,
+        "leverage": 8.5,
+        "demoability": 9.0
+      },
+      "slug": "certmem-certain-answer-memory",
+      "why_now": "Published Dec 15-16, 2026 (arXiv:2612.24625) with MIT-licensed Python 3.12 code at github.com/EonHao/CertMem, CertMem replaces single-winner agent memory heuristics with consistent query answering over prioritized repairs—cutting wrong answers by 3.5-22x on partially ordered facts, deletions, and dependency changes.",
+      "vertical_slice_idea": "Build a local CertMem Conflict & Certain-Answer Inspector (Python backend + interactive web UI, MOCK_MODE=1) that ingests multi-session streams with undated facts and dependency rules, computes preferred repairs deterministically, and compares naive single-winner hallucinations against CertMem certain answers and conflict graphs."
+    }
+  ]
+}
