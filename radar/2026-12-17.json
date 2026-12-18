@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-17",
+  "generated_at": "2026-12-17T11:05:00Z",
+  "rubric_version": "1.0",
+  "build_gate": 8.0,
+  "top_score": 8.77,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "Google ADK Python v2.17.0: Full App-to-MCP Server Export & Multi-Question ClassifierNode Routing",
+      "url": "https://github.com/google/adk-python/releases/tag/v2.17.0",
+      "score": 8.77,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.0,
+        "leverage": 9.0,
+        "demoability": 8.5
+      },
+      "slug": "adk-app-to-mcp-router",
+      "why_now": "Released on 2026-12-17, Google ADK Python v2.17.0 introduces full App export via to_mcp_server, batched multi-question ClassifierNode routing (defaulting GeminiDecisionsClassifier to Gemini Decision 2, launched Dec 15, 2026), and zero-reconnect live context updates (RunConfig.enable_live_context_updates). Developers can now package multi-agent apps as standard MCP servers with single-call routing and strong hackathon alignment (Open Agentic Web Challenge, open through Jan 11, 2027).",
+      "vertical_slice_idea": "Build a local ADK-to-MCP Live Routing Studio: an ADK-compatible multi-question ClassifierNode router (intent, urgency, domain) exported as an MCP JSON-RPC server, paired with a local web inspector that sends MCP tool invocations, visualizes routing decisions and latency savings vs. sequential calls, and demonstrates live context updates without reconnecting using a deterministic mock provider (MOCK_MODE=1)."
+    },
+    {
+      "title": "MCP-Web (arXiv:2612.19621): Exposing Live Frontend State, Actions, and UIs as MCP Tools",
+      "url": "https://arxiv.org/html/2612.19621",
+      "score": 8.7,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 8.5,
+        "leverage": 8.0,
+        "demoability": 9.5
+      },
+      "slug": "mcp-web-frontend-bridge",
+      "why_now": "Published Dec 12, 2026 on arXiv (2612.19621) with public TypeScript libraries at github.com/flekschas/mcp-web, MCP-Web replaces brittle DOM scraping and screenshot loops by exposing typed frontend UI state and actions directly as discoverable MCP tools.",
+      "vertical_slice_idea": "Build a self-contained local interactive web app (an incident-triage Kanban board) wired to an MCP-Web bridge that exposes state queries and UI mutations as MCP tools, alongside a split-screen Mock Agent Console where deterministic multi-step MCP JSON-RPC tool calls visibly filter, triage, and update the UI in real time with zero external API keys."
+    },
+    {
+      "title": "PydanticAI v2.82.0: Public DurableEngineSuite Conformance Harness & Per-Step DynamicCapability",
+      "url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.82.0",
+      "score": 8.4,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 8.5,
+        "leverage": 8.5,
+        "demoability": 8.0
+      },
+      "slug": "durable-agent-conformance-lab",
+      "why_now": "Released Dec 16, 2026, PydanticAI v2.82.0 publishes DurableEngineSuite in pydantic_ai.capabilities.conformance along with DynamicCapability(per_run_step=True) and BackgroundTools span tracing, creating an open cross-engine conformance standard for crash-safe durable AI agents.",
+      "vertical_slice_idea": "Build a local Durable Agent Replay & Conformance Bench using a lightweight SQLite checkpoint engine and deterministic mock model to execute DurableEngineSuite-style crash-injection and replay scenarios (including per-step dynamic capabilities and background tool traces), rendered in a local timeline dashboard with pass/fail conformance badges."
+    }
+  ]
+}
