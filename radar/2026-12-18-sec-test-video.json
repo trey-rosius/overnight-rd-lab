@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-18",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "pqc-tls-mlkem-ca-cbom-lab",
+      "category": "pqc",
+      "topic": "Accelerated PQC Migration: TLS 1.3 X25519MLKEM768, P-256 CA Distrust & CBOM Readiness Lab",
+      "jobId": "ex-mxspys6v-y9km",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "sunset",
+      "captions": "subtle",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Your production site could be blocked by Windows on February twenty-third and Chrome on March fifteenth, twenty twenty-seven.\n\nPost-quantum cryptography is no longer a distant Harvest Now, Decrypt Later problem. After newly disclosed AI-assisted weaknesses in classical public-key math, both AWS and Cloudflare accelerated their migration timelines this week. To understand what breaks, picture a standard Transport Layer Security handshake in two parts: key exchange keeps traffic private, and certificates prove server identity.\n\nLegacy connections rely on classical elliptic-curve key exchange alone, and older certificate chains rely on P-256 certificate authority keys. Major browser root programs are about to reject P-256 certificate authority chains entirely. Meanwhile, AWS Key Management Service and Private Certificate Authority now support FIPS two oh three M-L-KEM and FIPS two oh four M-L-DSA, with ninety percent of AWS public endpoints already offering post-quantum key exchange and full completion targeted for March twenty twenty-seven. Cloudflare is also reissuing over one hundred million certificates to P-384 while rolling out per-path hybrid T-L-S one point three rules.\n\nHere are your two concrete engineering fixes today. First, generate a CycloneDX cryptographic bill of materials, or C-BOM, and check CloudTrail or edge logs for classical T-L-S one point two clients and P-256 certificate authority chains. Second, enforce T-L-S one point three with hybrid X25519 M-L-KEM seven sixty-eight and rotate P-256 roots to P-384 or M-L-DSA before the February twenty twenty-seven cutoff.",
+      "idempotencyKey": "overnight-2026-12-18-pqc-tls-mlkem-ca-cbom-lab-sectest"
+    },
+    {
+      "rank": 2,
+      "slug": "cisa-kev-nextjs-middleware-bypass-lab",
+      "category": "cybersecurity",
+      "topic": "CISA KEV CVE-2025-29927: Next.js Middleware Auth-Bypass Break-and-Fix Lab",
+      "jobId": "ex-mxspysem-7c9a",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "chalkboard",
+      "captions": "pop",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "One spoofed HTTP header lets an unauthenticated visitor walk straight past your Next.js login screen, and CISA just flagged active exploitation.\n\nOn December sixteenth, twenty twenty-six, CISA added critical severity nine point one vulnerability C-V-E twenty twenty-five twenty-nine nine twenty-seven to its Known Exploited Vulnerabilities catalog, setting a December nineteenth federal remediation deadline. Here is how this trust-boundary bug works in plain visual terms.\n\nMany self-hosted Next.js applications put session checks and role gates inside middleware before requests reach protected admin routes. Under the hood, Next.js uses an internal header named x-middleware-subrequest to prevent infinite recursion when middleware invokes itself. In vulnerable self-hosted builds, the server trusted that internal header even when it arrived directly from an external client. When an untrusted request includes that header, the router assumes middleware already ran, skips authentication completely, and serves the protected route with a two hundred okay response.\n\nApply two concrete engineering fixes right now. First, upgrade self-hosted Next.js immediately to patched releases\u2014twelve point three point five, thirteen point five point nine, fourteen point two point twenty-five, or fifteen point two point three and above\u2014which scrub internal headers before routing. Second, strip x-middleware-subrequest at your reverse proxy or web application firewall, monitor logs for unexpected occurrences, and verify four oh one or four oh three enforcement in an offline local test.",
+      "idempotencyKey": "overnight-2026-12-18-cisa-kev-nextjs-middleware-bypass-lab-sectest"
+    }
+  ]
+}
