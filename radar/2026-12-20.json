@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-20",
+  "generated_at": "2026-12-19T23:03:03Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.15,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "MCP Python SDK v2.4.0: Agent Skills (SEP-2640), Scope Step-Up OAuth & Typed Middleware Sandbox",
+      "url": "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0",
+      "category": "ai_agents",
+      "score": 9.15,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.5,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "mcp-sdk-v24-skills-oauth-lab",
+      "why_now": "Released Dec 18, 2026 at 23:33 UTC, modelcontextprotocol/python-sdk v2.4.0 introduces provisional Agent Skills distribution (SEP-2640) with SHA-256 and byte-size verification, a batteries-included mcp.client.oauth flow with scope step-up, public extension points (SEP-3371), and typed MethodMiddleware/OutgoingMiddleware hooks—immediately triggering downstream migration discussions in modelcontextprotocol/servers (#5989 on Dec 19).",
+      "vertical_slice_idea": "Build a local MCP 2.4.0 Skills, OAuth Step-Up & Middleware Workbench (Python backend + interactive web UI, MOCK_MODE=1 default) that serves SkillDefinition bundles over MCP, lets users test SHA-256/byte-size tamper rejection in SkillsClientExtension, trigger interactive OAuth scope step-up on privileged tools, and inspect typed MethodMiddleware (on_call_tool) interception and compact-JSON schema diffs in real time."
+    },
+    {
+      "title": "Snyk Evo CBOM & Agentic CBOM Toolkit: Reachable Crypto & CNSA 2.0 Compromise Drill Workbench",
+      "url": "https://snyk.io/blog/evo-cbom-post-quantum-benchmark/",
+      "category": "pqc",
+      "score": 8.88,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.0,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "snyk-evo-cbom-pqc-workbench",
+      "why_now": "Published Dec 18, 2026 alongside Microsoft's Windows 11/Server 2025 PQC rollout, Snyk Labs' 887-repo (16,620 crypto-use) benchmark proved that giving AI agents a pre-indexed Cryptography Bill of Materials (CBOM) over MCP—built on the open-source snyk/agentic-cbom-toolkit—lifts PQC audit coverage from 71% to 93% and cuts query latency from 15 minutes to 2 minutes at roughly one-third the cost.",
+      "vertical_slice_idea": "Build a safe, offline Reachable-Crypto CBOM & CNSA 2.0 Compromise Drill Workbench (Python + interactive web UI, MOCK_MODE=1 default) that parses synthetic service manifests, Dockerfiles, and TLS configs to distinguish reachable vs. dormant crypto libraries, simulates Raw-Grep Agent misses vs. MCP CBOM index queries, and overlays NSA CNSA 2.0 and P-256/RSA-2048 break scenarios with one-click ML-KEM/ML-DSA remediation diffs."
+    },
+    {
+      "title": "Apache Traffic Server (CVE-2026-150577 / CVE-2026-150536 / CVE-2026-150543): Proxy Smuggling & Fail-Open ACL Lab",
+      "url": "https://thehackernews.com/2026/12/apache-traffic-server-patches-39.html",
+      "category": "cybersecurity",
+      "score": 8.75,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.0,
+        "leverage": 8.5,
+        "demoability": 9.0
+      },
+      "slug": "ats-proxy-smuggling-acl-lab",
+      "why_now": "Reported Dec 18, 2026 following Apache Traffic Server 9.2.17 and 10.2.2 security releases (39 CVEs patched), two CVSS 3.1 10.0 flaws and one CVSS 9.3 flaw expose classic reverse-proxy trust-boundary failures: request smuggling via duplicated Transfer-Encoding: chunked headers (CVE-2026-150577, a regression from an April hardening patch), header-name hash collisions without byte checks (CVE-2026-150536), and fail-open remap ACLs under PLUGIN subjects (CVE-2026-150543).",
+      "vertical_slice_idea": "Build a safe, local, offline Reverse-Proxy Parser & ACL Break-and-Fix Sandbox (Python/HTTP frame simulator + interactive web UI, MOCK_MODE=1 default) that replays synthetic HTTP wire-frame fixtures across Vulnerable (10.2.1-style) vs. Patched (10.2.2-style) proxy parsers—visually highlighting body-boundary desync on duplicate Transfer-Encoding headers, hash-only header collisions, and PLUGIN ACL fail-open vs. fail-closed enforcement."
+    }
+  ]
+}
