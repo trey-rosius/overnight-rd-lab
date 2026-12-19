@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-19",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "adk-security-hardening-lab",
+      "category": "security_tutorial",
+      "topic": "Google ADK Python v1.40.0: Agent Tool & Config Security Hardening Break-and-Fix Lab",
+      "jobId": "ex-mxtubdn4-15tk",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "synthwave",
+      "captions": "bold",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "One unguarded tool call can let an AI agent leak cloud credentials, run injected commands, or hijack your server.\n\nOn December eighteenth, twenty twenty-six, Google shipped Agent Development Kit for Python, version one point forty, closing eight major runtime security gaps. Here is how four core attack paths break older version one point thirty-nine setups.\n\nFirst, server-side request forgery. A web tool validates a public domain, then follows an HTTP three oh two redirect or a D-N-S rebind straight to private metadata addresses inside your cloud network.\n\nSecond, declarative agent configs. Unsafe YAML loaders let untrusted deserialization tags, private tool names, or internal debug toggles sneak arbitrary behavior into startup.\n\nThird, shell command allowlists. Naive prefix checks approve any command beginning with an allowed word, letting chained shell operators slip past the boundary.\n\nFourth, legacy session storage. Unrestricted Python unpickling reconstructs arbitrary objects whenever old event records are reloaded into memory.\n\nApply two concrete engineering fixes today. First, upgrade to Agent Development Kit version one point forty to enforce I-P pinning, redirect blocking, strict YAML guards, whole-token shell allowlists, and type-restricted session unpickling. Second, test your policies locally. Overnight, our lab built an offline break-and-fix sandbox comparing vulnerable and hardened guards side by side, blocking all four attack vectors with zero false positives across ten passing tests.",
+      "idempotencyKey": "overnight-2026-12-19-adk-security-hardening-lab"
+    }
+  ]
+}
