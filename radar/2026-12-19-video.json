@@ -14,6 +14,34 @@
       "studioUrl": "https://studio.educloud.academy",
       "script": "One unguarded tool call can let an AI agent leak cloud credentials, run injected commands, or hijack your server.\n\nOn December eighteenth, twenty twenty-six, Google shipped Agent Development Kit for Python, version one point forty, closing eight major runtime security gaps. Here is how four core attack paths break older version one point thirty-nine setups.\n\nFirst, server-side request forgery. A web tool validates a public domain, then follows an HTTP three oh two redirect or a D-N-S rebind straight to private metadata addresses inside your cloud network.\n\nSecond, declarative agent configs. Unsafe YAML loaders let untrusted deserialization tags, private tool names, or internal debug toggles sneak arbitrary behavior into startup.\n\nThird, shell command allowlists. Naive prefix checks approve any command beginning with an allowed word, letting chained shell operators slip past the boundary.\n\nFourth, legacy session storage. Unrestricted Python unpickling reconstructs arbitrary objects whenever old event records are reloaded into memory.\n\nApply two concrete engineering fixes today. First, upgrade to Agent Development Kit version one point forty to enforce I-P pinning, redirect blocking, strict YAML guards, whole-token shell allowlists, and type-restricted session unpickling. Second, test your policies locally. Overnight, our lab built an offline break-and-fix sandbox comparing vulnerable and hardened guards side by side, blocking all four attack vectors with zero false positives across ten passing tests.",
       "idempotencyKey": "overnight-2026-12-19-adk-security-hardening-lab"
+    },
+    {
+      "rank": 2,
+      "slug": "pre-q-day-pqc-tls-audit-lab",
+      "category": "pqc",
+      "topic": "Pre-Q-Day Watch (arXiv:2612.25886): Dual-Exposure PQC TLS & P-256 CA Distrust Audit Workbench",
+      "jobId": "ex-mxu2xhjn-f2yx",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "diner",
+      "captions": "marker",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Turning on post-quantum key exchange will not save your site when browsers distrust legacy P-two-fifty-six certificate chains on March fifteenth, twenty twenty-seven.\n\nMost quantum-readiness dashboards only check one half of T-L-S one point three: whether a server negotiates hybrid X-two-five-five-one-nine with M-L-KEM seven six eight to stop Harvest Now, Decrypt Later eavesdropping. But a December twenty twenty-six study called Pre-Q-Day Watch scanned over thirteen thousand top sites and uncovered a major blind spot. More than twenty-five percent, over three thousand three hundred sites, still chain through prime two fifty-six certificate authority keys slated for distrust by Chrome, Edge, and Safari next March.\n\nThat creates a dual exposure. Without hybrid M-L-KEM, recorded encrypted traffic stays vulnerable to future quantum decryption. Without migrating your X-five-oh-nine certificate chain, including hidden intermediate certificates fetched over Authority Information Access, modern browsers will reject your handshake even if post-quantum key exchange is already live.\n\nApply two concrete fixes today. First, audit both layers together and export a Cyclone D-X cryptographic bill of materials, or C-BOM, so every legacy P-two-fifty-six intermediate is visible. Second, upgrade your T-L-S group to hybrid M-L-KEM while migrating certificate chains to P-three-eighty-four or M-L-DSA. To practice safely offline, our vertical slice idea builds a local Pre-Q-Day Dual-Exposure Grader that scores synthetic handshakes from Grade A to D and applies a one-click remediation diff.",
+      "idempotencyKey": "overnight-2026-12-19-pre-q-day-pqc-tls-audit-lab"
+    },
+    {
+      "rank": 3,
+      "slug": "evograph-skill-history-guard",
+      "category": "ai_agents",
+      "topic": "EvoGraph (arXiv:2612.28888): Evolution History Graph & Repo-Scoped SKILL.md Maintenance Guard",
+      "jobId": "ex-mxu2xi06-41qb",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "graph",
+      "captions": "lowerthird",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Self-evolving coding agents have a hidden flaw: the more they rewrite their own skill files, the worse they actually get.\n\nPublished in December twenty twenty-six with open-source code, EvoGraph diagnoses why autonomous agents degrade when they keep editing markdown skill instructions after every task. Two silent failures creep in. First is knowledge degeneration: repeated rewrites pile up duplicate tips or narrow a general rule until it only fits one edge case. Second is cross-repository contamination: a quirk learned inside one codebase overwrites a shared skill and breaks other projects later.\n\nEvoGraph replaces flat file overwrites with a typed Evolution History Graph. Every skill update becomes a tracked node linked by one of three explicit transitions: revision for direct refinements, derivation for branching a specialized variant, and consolidation for merging overlapping lessons into a cleaner rule. Just as important, every node carries a strict general or repository-specific scope, keeping local build workarounds from leaking into shared guidance. Across S-W-E Bench Verified and Pro, that structured lineage lifts issue resolution rates by roughly seven to fourteen percentage points.\n\nTo try this pattern offline with zero paid model keys or Docker containers, our vertical slice idea is a local EvoGraph Skill History and Scope Guardrail Inspector. Built in Python with an interactive graph in mock mode, it checks candidate edits against prior versions, blocks scope leaks and narrowing regressions, and maps active versus retired skill lineage.",
+      "idempotencyKey": "overnight-2026-12-19-evograph-skill-history-guard"
     }
   ]
 }
