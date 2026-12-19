@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADK v1.40.0 Security Hardening Break-and-Fix Lab</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --panel: #131b2e;
+      --panel-alt: #18233b;
+      --border: #253454;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #162447 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 27, 0.88);
+      backdrop-filter: blur(8px);
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+    }
+    .chip strong { color: var(--text); }
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #06121f;
+    }
+    .btn-secondary {
+      background: var(--panel-alt);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: grid;
+      gap: 18px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .kpi-val {
+      margin-top: 6px;
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+    .scenario-list {
+      display: grid;
+      gap: 8px;
+    }
+    .scenario-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      display: grid;
+      gap: 4px;
+    }
+    .scenario-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .scenario-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .badge-attack { background: var(--red-bg); color: var(--red); }
+    .badge-benign { background: var(--green-bg); color: var(--green); }
+    .badge-exploited { background: var(--red-bg); color: var(--red); border: 1px solid rgba(248,113,113,0.4); }
+    .badge-blocked { background: var(--green-bg); color: var(--green); border: 1px solid rgba(52,211,153,0.4); }
+    .badge-allowed { background: rgba(56,189,248,0.14); color: var(--accent); border: 1px solid rgba(56,189,248,0.35); }
+
+    .main-stack { display: grid; gap: 16px; }
+    .editor-grid { display: grid; gap: 10px; }
+    label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      background: #090e18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+    .verdict-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+    }
+    .verdict-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .verdict-reason {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .policy-box {
+      background: #090e18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    pre {
+      margin: 0;
+      background: #090e18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #cfe0ff;
+      overflow-x: auto;
+      max-height: 280px;
+    }
+    .suite-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    .suite-table th, .suite-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .suite-table th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Google ADK Python v1.40.0 — Security Break-and-Fix Lab</h1>
+      <p>Side-by-side verification of <code>v1.39.1</code> tool boundaries vs. <code>v1.40.0 (#8745)</code> hardening guards</p>
+    </div>
+    <div class="pill-row">
+      <span class="chip">Mode: <strong>MOCK_MODE=1 (Offline Safe)</strong></span>
+      <span class="chip">Issue: <strong>google/adk-python#8745</strong></span>
+      <button class="btn-primary" id="run-suite-btn">Run Full 8-Case Suite</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">v1.39.1 Vulnerable Baseline</div>
+        <div class="kpi-val" id="kpi-vuln" style="color: var(--red);">—</div>
+        <div class="kpi-sub">Core attack vectors bypassing old checks</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">v1.40.0 Hardened Guards</div>
+        <div class="kpi-val" id="kpi-hard" style="color: var(--green);">—</div>
+        <div class="kpi-sub">Core attack vectors stopped cleanly</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Benign Regression Controls</div>
+        <div class="kpi-val" id="kpi-fp" style="color: var(--accent);">—</div>
+        <div class="kpi-sub">False positives on legitimate agent calls</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">All Variant Probes</div>
+        <div class="kpi-val" id="kpi-all">—</div>
+        <div class="kpi-sub">Including DNS rebind &amp; prefix collision</div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <aside class="card">
+        <h2>Attack &amp; Benign Scenarios</h2>
+        <div class="scenario-list" id="scenario-list"></div>
+      </aside>
+
+      <div class="main-stack">
+        <section class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <h2 id="active-title" style="margin-bottom:4px;">Select a scenario</h2>
+              <div id="active-summary" style="font-size:0.86rem; color:var(--muted);"></div>
+            </div>
+            <button class="btn-primary" id="replay-btn">Replay Break-and-Fix</button>
+          </div>
+          <div id="payload-editor" class="editor-grid" style="margin-top:14px;"></div>
+        </section>
+
+        <section class="compare-grid">
+          <div class="verdict-card">
+            <div class="verdict-head">
+              <strong>Vulnerable (v1.39.1-style)</strong>
+              <span id="vuln-badge" class="badge">—</span>
+            </div>
+            <div class="verdict-reason" id="vuln-reason">—</div>
+            <div class="policy-box">
+              <strong>Old Rule:</strong> <span id="policy-old">—</span>
+            </div>
+          </div>
+
+          <div class="verdict-card">
+            <div class="verdict-head">
+              <strong>Hardened (v1.40.0-style)</strong>
+              <span id="hard-badge" class="badge">—</span>
+            </div>
+            <div class="verdict-reason" id="hard-reason">—</div>
+            <div class="policy-box">
+              <strong>v1.40.0 Fix:</strong> <span id="policy-new">—</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Forensic Execution &amp; Opcode Trace</h2>
+          <pre id="trace-pre">Select a scenario to inspect trace...</pre>
+        </section>
+
+        <section class="card">
+          <h2>Suite Matrix (All Scenarios)</h2>
+          <div style="overflow-x:auto;">
+            <table class="suite-table">
+              <thead>
+                <tr>
+                  <th>Scenario</th>
+                  <th>Surface</th>
+                  <th>Type</th>
+                  <th>v1.39.1</th>
+                  <th>v1.40.0</th>
+                </tr>
+              </thead>
+              <tbody id="suite-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let scenarios = [];
+    let activeScenario = null;
+
+    function badgeClass(verdict) {
+      if (verdict === "EXPLOITED") return "badge badge-exploited";
+      if (verdict === "BLOCKED") return "badge badge-blocked";
+      return "badge badge-allowed";
+    }
+
+    function renderScenarioList() {
+      const root = document.getElementById("scenario-list");
+      root.innerHTML = "";
+      for (const s of scenarios) {
+        const btn = document.createElement("button");
+        btn.className = "scenario-btn" + (activeScenario && activeScenario.id === s.id ? " active" : "");
+        btn.innerHTML = `
+          <div class="scenario-meta">
+            <span>${s.vector}</span>
+            <span class="badge ${s.kind === "attack" ? "badge-attack" : "badge-benign"}">${s.kind}</span>
+          </div>
+          <div style="font-weight:600; font-size:0.86rem;">${s.title}</div>
+        `;
+        btn.onclick = () => selectScenario(s);
+        root.appendChild(btn);
+      }
+    }
+
+    function renderEditor(s) {
+      const ed = document.getElementById("payload-editor");
+      const p = s.payload;
+      if (s.vector === "ssrf") {
+        ed.innerHTML = `
+          <div>
+            <label for="ed-url">Target Tool URL (RestApiTool / load_web_page)</label>
+            <input id="ed-url" type="text" value="${escapeHtml(p.url || "")}" />
+          </div>
+          <label class="inline-check">
+            <input id="ed-allow-priv" type="checkbox" ${p.allow_private_network_access ? "checked" : ""} />
+            <span>allow_private_network_access = True (explicit opt-in)</span>
+          </label>
+        `;
+      } else if (s.vector === "yaml_config") {
+        ed.innerHTML = `
+          <div>
+            <label for="ed-yaml">Agent YAML Config</label>
+            <textarea id="ed-yaml">${escapeHtml(p.yaml_text || "")}</textarea>
+          </div>
+        `;
+      } else if (s.vector === "bash_allowlist") {
+        ed.innerHTML = `
+          <div>
+            <label for="ed-cmd">ExecuteBashTool Command</label>
+            <input id="ed-cmd" type="text" value="${escapeHtml(p.command || "")}" />
+          </div>
+          <div>
+            <label for="ed-allow">Allowlist (comma-separated)</label>
+            <input id="ed-allow" type="text" value="${escapeHtml((p.allowlist || []).join(", "))}" />
+          </div>
+        `;
+      } else if (s.vector === "session_pickle") {
+        ed.innerHTML = `
+          <div>
+            <label for="ed-b64">Legacy v0 events.actions Pickle (Base64)</label>
+            <textarea id="ed-b64" style="min-height:80px;">${escapeHtml(p.payload_b64 || "")}</textarea>
+          </div>
+        `;
+      }
+    }
+
+    function collectPayload(s) {
+      if (s.vector === "ssrf") {
+        return {
+          url: document.getElementById("ed-url").value,
+          allow_private_network_access: document.getElementById("ed-allow-priv").checked,
+        };
+      }
+      if (s.vector === "yaml_config") {
+        return { yaml_text: document.getElementById("ed-yaml").value };
+      }
+      if (s.vector === "bash_allowlist") {
+        const allowRaw = document.getElementById("ed-allow").value;
+        return {
+          command: document.getElementById("ed-cmd").value,
+          allowlist: allowRaw.split(",").map(x => x.trim()).filter(Boolean),
+        };
+      }
+      return { payload_b64: document.getElementById("ed-b64").value };
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function selectScenario(s) {
+      activeScenario = s;
+      document.getElementById("active-title").textContent = s.title;
+      document.getElementById("active-summary").textContent = s.summary;
+      renderScenarioList();
+      renderEditor(s);
+      await runEvaluation(s.vector, s.payload, s.kind === "attack");
+    }
+
+    async function runEvaluation(vector, payload, isAttackHint) {
+      const bodyPayload = { ...payload };
+      if (typeof isAttackHint === "boolean") bodyPayload.is_attack = isAttackHint;
+      const res = await fetch("/api/evaluate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vector, payload: bodyPayload }),
+      });
+      const data = await res.json();
+      const vBadge = document.getElementById("vuln-badge");
+      vBadge.className = badgeClass(data.vulnerable.verdict);
+      vBadge.textContent = data.vulnerable.verdict;
+      document.getElementById("vuln-reason").textContent = data.vulnerable.reason;
+
+      const hBadge = document.getElementById("hard-badge");
+      hBadge.className = badgeClass(data.hardened.verdict);
+      hBadge.textContent = data.hardened.verdict;
+      document.getElementById("hard-reason").textContent = data.hardened.reason;
+
+      document.getElementById("policy-old").textContent = data.policy_diff.v1_39_1;
+      document.getElementById("policy-new").textContent = data.policy_diff.v1_40_0;
+      document.getElementById("trace-pre").textContent = JSON.stringify(
+        {
+          trace: data.trace,
+          vulnerable_details: data.vulnerable.details,
+          hardened_details: data.hardened.details,
+        },
+        null,
+        2
+      );
+    }
+
+    async function refreshSuite() {
+      const res = await fetch("/api/suite");
+      const data = await res.json();
+      const sum = data.summary;
+      document.getElementById("kpi-vuln").textContent =
+        `${sum.core_vulnerable_exploited}/${sum.core_attacks_total} EXPLOITED`;
+      document.getElementById("kpi-hard").textContent =
+        `${sum.core_hardened_blocked}/${sum.core_attacks_total} BLOCKED`;
+      document.getElementById("kpi-fp").textContent =
+        `${sum.hardened_false_positives}/${sum.benign_total} FP`;
+      document.getElementById("kpi-all").textContent =
+        `${sum.all_hardened_blocked}/${sum.all_attacks_total} BLOCKED`;
+
+      const tbody = document.getElementById("suite-tbody");
+      tbody.innerHTML = "";
+      for (const row of data.results) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(row.title)}</strong></td>
+          <td><code>${escapeHtml(row.adk_surface)}</code></td>
+          <td><span class="badge ${row.kind === "attack" ? "badge-attack" : "badge-benign"}">${row.kind}</span></td>
+          <td><span class="${badgeClass(row.comparison.vulnerable.verdict)}">${row.comparison.vulnerable.verdict}</span></td>
+          <td><span class="${badgeClass(row.comparison.hardened.verdict)}">${row.comparison.hardened.verdict}</span></td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    document.getElementById("replay-btn").onclick = async () => {
+      if (!activeScenario) return;
+      const customPayload = collectPayload(activeScenario);
+      await runEvaluation(activeScenario.vector, customPayload, undefined);
+    };
+
+    document.getElementById("run-suite-btn").onclick = refreshSuite;
+
+    (async function init() {
+      const res = await fetch("/api/scenarios");
+      const data = await res.json();
+      scenarios = data.scenarios;
+      await refreshSuite();
+      if (scenarios.length > 0) {
+        await selectScenario(scenarios[0]);
+      }
+    })();
+  </script>
+</body>
+</html>
