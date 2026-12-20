@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP Python SDK v2.4.0 — Skills, OAuth Step-Up &amp; Middleware Workbench</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-alt: #18223d;
+      --border: #2a375e;
+      --text: #e6ecff;
+      --muted: #9aa9d6;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --red: #fb7185;
+      --amber: #fbbf24;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #121933 0%, #0b1020 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; letter-spacing: -0.01em; }
+    .subtitle { color: var(--muted); font-size: 0.85rem; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .pill.ok { color: var(--green); border-color: rgba(52, 211, 153, 0.35); }
+    .pill.bad { color: var(--red); border-color: rgba(251, 113, 133, 0.35); }
+    .pill.warn { color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+    main { max-width: 1220px; margin: 0 auto; padding: 20px 24px 48px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .tab-btn.active {
+      background: rgba(96, 165, 250, 0.16);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .scenarios-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .chip-btn {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--accent); }
+    .panel { display: none; }
+    .panel.active { display: grid; grid-template-columns: 360px 1fr; gap: 18px; }
+    @media (max-width: 920px) { .panel.active { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1rem; }
+    .card h3 { margin: 14px 0 8px; font-size: 0.86rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+    select, input, textarea {
+      width: 100%;
+      background: #0c1224;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+    }
+    .check-row input { width: auto; }
+    .primary-btn {
+      margin-top: 14px;
+      width: 100%;
+      background: var(--accent);
+      color: #071021;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .primary-btn:hover { filter: brightness(1.08); }
+    pre {
+      margin: 8px 0 0;
+      background: #070b17;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .step-item {
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    .kv { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+    .kv strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>MCP Python SDK v2.4.0 Workbench</h1>
+      <div class="subtitle">SEP-2640 Agent Skills · mcp.client.oauth Scope Step-Up · SEP-3371 Extensions &amp; MethodMiddleware · v2.3→v2.4 Migration Diff</div>
+    </div>
+    <div>
+      <span class="pill ok" id="health-pill">MOCK_MODE=1 · Protocol 2026-07-28</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="scenarios-bar" id="scenarios-bar"></div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="skills">1. SEP-2640 Skills Integrity</button>
+      <button class="tab-btn" data-tab="oauth">2. OAuth 2.4.0 Scope Step-Up</button>
+      <button class="tab-btn" data-tab="middleware">3. SEP-3371 &amp; MethodMiddleware</button>
+      <button class="tab-btn" data-tab="migration">4. v2.3.0 → v2.4.0 Diff (servers#5989)</button>
+    </div>
+
+    <!-- PANEL 1: SKILLS -->
+    <section class="panel active" id="panel-skills">
+      <div class="card">
+        <h2>SEP-2640 Skills Client Gate</h2>
+        <label for="skill-uri">Skill Entry URI</label>
+        <select id="skill-uri">
+          <option value="skill://deploy-release/SKILL.md">skill://deploy-release/SKILL.md</option>
+          <option value="skill://triage-cve/SKILL.md">skill://triage-cve/SKILL.md</option>
+        </select>
+
+        <label for="tamper-mode">Tamper / Security Fault Simulation</label>
+        <select id="tamper-mode">
+          <option value="none">None (clean SHA-256 + frontmatter parity)</option>
+          <option value="bytes_tamper">bytes_tamper (injected prompt payload)</option>
+          <option value="frontmatter_drift">frontmatter_drift (allowed-tools escalation)</option>
+          <option value="size_mismatch">size_mismatch (manifest byte length altered)</option>
+          <option value="unlisted_uri">unlisted_uri (undeclared shadow resource)</option>
+        </select>
+
+        <button class="primary-btn" id="run-skills-btn">Verify Skill Bundle (skills/get + resources/read)</button>
+      </div>
+
+      <div class="card">
+        <h2>Verification Verdict <span class="pill" id="skills-verdict-pill">IDLE</span></h2>
+        <div id="skills-summary" class="kv">Run a verification check to inspect SHA-256, byte-size, and frontmatter parity.</div>
+        <h3>Checks</h3>
+        <div id="skills-checks"></div>
+        <div class="grid-2">
+          <div>
+            <h3>Manifest vs Actual</h3>
+            <pre id="skills-digests">-</pre>
+          </div>
+          <div>
+            <h3>Tagged Model Context (Host Responsibility)</h3>
+            <pre id="skills-context">-</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: OAUTH -->
+    <section class="panel" id="panel-oauth">
+      <div class="card">
+        <h2>mcp.client.oauth Step-Up Simulator</h2>
+        <label for="oauth-tool">Target MCP Tool</label>
+        <select id="oauth-tool">
+          <option value="deploy_release">deploy_release (requires deploy:prod)</option>
+          <option value="rotate_signing_key">rotate_signing_key (requires secrets:rotate)</option>
+          <option value="get_release_status">get_release_status (requires tools:read)</option>
+        </select>
+
+        <label for="oauth-mode">Auth Provider Class (v2.4.0)</label>
+        <select id="oauth-mode">
+          <option value="BrowserAuth">BrowserAuth (PKCE interactive step-up)</option>
+          <option value="ClientCredentialsAuth">ClientCredentialsAuth (machine step-up)</option>
+          <option value="BearerAuth">BearerAuth (static token, no step-up)</option>
+        </select>
+
+        <label for="oauth-scopes">Initial Token Scopes (comma-separated)</label>
+        <input id="oauth-scopes" value="skills:read, tools:read" />
+
+        <div class="check-row">
+          <input type="checkbox" id="oauth-approve" checked />
+          <label for="oauth-approve" style="margin:0;">Approve interactive scope step-up</label>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="oauth-cross-issuer" />
+          <label for="oauth-cross-issuer" style="margin:0;">Simulate cross-issuer token replay</label>
+        </div>
+
+        <button class="primary-btn" id="run-oauth-btn">Execute OAuth Step-Up Flow</button>
+      </div>
+
+      <div class="card">
+        <h2>OAuth Trace <span class="pill" id="oauth-verdict-pill">IDLE</span></h2>
+        <div id="oauth-steps"></div>
+        <div class="grid-2">
+          <div>
+            <h3>FileOAuthStore Record (bound_issuer + bound_client_id)</h3>
+            <pre id="oauth-record">-</pre>
+          </div>
+          <div>
+            <h3>WWW-Authenticate Challenge</h3>
+            <pre id="oauth-www">-</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: MIDDLEWARE -->
+    <section class="panel" id="panel-middleware">
+      <div class="card">
+        <h2>SEP-3371 &amp; MethodMiddleware Pipeline</h2>
+        <label for="mw-method">JSON-RPC Method</label>
+        <select id="mw-method">
+          <option value="tools/call">tools/call</option>
+          <option value="tools/list">tools/list (schema titles stripped)</option>
+          <option value="com.rdlab/audit-cost/summary">com.rdlab/audit-cost/summary (SEP-3371 Method)</option>
+        </select>
+
+        <label for="mw-tool">Tool Name (for tools/call)</label>
+        <select id="mw-tool">
+          <option value="deploy_release">deploy_release</option>
+          <option value="get_release_status">get_release_status</option>
+        </select>
+
+        <label for="mw-args">Tool Arguments JSON</label>
+        <textarea id="mw-args">{"release_id":"rel-2026.12.20","environment":"production"}</textarea>
+
+        <label for="mw-scopes">Caller Scopes</label>
+        <input id="mw-scopes" value="tools:read, deploy:prod" />
+
+        <div class="check-row">
+          <input type="checkbox" id="mw-unhandled" />
+          <label for="mw-unhandled" style="margin:0;">Simulate unhandled Python exception (-32603)</label>
+        </div>
+
+        <button class="primary-btn" id="run-mw-btn">Invoke Middleware Pipeline</button>
+      </div>
+
+      <div class="card">
+        <h2>Ordered Middleware Trace <span class="pill" id="mw-verdict-pill">IDLE</span></h2>
+        <div id="mw-trace"></div>
+        <div class="grid-2">
+          <div>
+            <h3>Compact JSON-RPC 2.0 Wire Frame</h3>
+            <pre id="mw-wire">-</pre>
+          </div>
+          <div>
+            <h3>SEP-3371 Extension Metering</h3>
+            <pre id="mw-ext">-</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: MIGRATION DIFF -->
+    <section class="panel" id="panel-migration">
+      <div class="card">
+        <h2>v2.3.0 → v2.4.0 Diff Controls</h2>
+        <label for="mig-payload">Tool Result Payload JSON</label>
+        <textarea id="mig-payload">{"release_id":"rel-2026.12.20","status":"promoted","checks":["lint","build","smoke"],"metrics":{"latency_ms":14,"cost_credits":5}}</textarea>
+
+        <label for="mig-hosts">Host Header(s) (comma-separated)</label>
+        <input id="mig-hosts" value="127.0.0.1:8767" />
+
+        <label for="mig-origins">Origin Header(s) (comma-separated)</label>
+        <input id="mig-origins" value="http://127.0.0.1:8767, http://evil.example" />
+
+        <button class="primary-btn" id="run-mig-btn">Compute v2.3.0 → v2.4.0 Diff</button>
+      </div>
+
+      <div class="card">
+        <h2>Wire, Schema &amp; Protocol Breaking Changes</h2>
+        <div id="mig-summary" class="kv">Run diff to inspect compact JSON savings, schema title removal, and header validation.</div>
+        <div class="grid-2">
+          <div>
+            <h3>v2.3.0 Indented JSON + Titles</h3>
+            <pre id="mig-v230">-</pre>
+          </div>
+          <div>
+            <h3>v2.4.0 Compact JSON (No Titles)</h3>
+            <pre id="mig-v240">-</pre>
+          </div>
+        </div>
+        <h3>Error, Tracing &amp; Host/Origin Semantics</h3>
+        <pre id="mig-semantics">-</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+
+    function activateTab(tabName) {
+      tabs.forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + tabName));
+    }
+
+    tabs.forEach(btn => btn.addEventListener('click', () => activateTab(btn.dataset.tab)));
+
+    async function apiPost(url, body) {
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      return resp.json();
+    }
+
+    function renderSkills(data) {
+      const pill = document.getElementById('skills-verdict-pill');
+      pill.textContent = data.verdict;
+      pill.className = 'pill ' + (data.verdict === 'VERIFIED' ? 'ok' : 'bad');
+      document.getElementById('skills-summary').textContent = data.summary;
+      document.getElementById('skills-checks').innerHTML = data.checks.map(c =>
+        `<div class="step-item"><div><strong>${c.name}</strong><div class="kv">${c.detail}</div></div><span class="pill ${c.passed ? 'ok' : 'bad'}">${c.passed ? 'PASS' : 'FAIL'}</span></div>`
+      ).join('');
+      document.getElementById('skills-digests').textContent = JSON.stringify({
+        expected_size: data.expected_size,
+        actual_size: data.actual_size,
+        expected_sha256: data.expected_sha256,
+        actual_sha256: data.actual_sha256,
+        advertised_allowed_tools: data.advertised_allowed_tools,
+        fetched_allowed_tools: data.fetched_allowed_tools,
+        violation_code: data.violation_code
+      }, null, 2);
+      document.getElementById('skills-context').textContent = data.tagged_model_context || '[BLOCKED — untrusted bytes withheld from model context]';
+    }
+
+    function renderOAuth(data) {
+      const pill = document.getElementById('oauth-verdict-pill');
+      const ok = data.http_status === 200;
+      pill.textContent = `${data.outcome} (HTTP ${data.http_status})`;
+      pill.className = 'pill ' + (ok ? 'ok' : 'bad');
+      document.getElementById('oauth-steps').innerHTML = data.steps.map(s =>
+        `<div class="step-item"><div><strong>${s.step}</strong><div class="kv">${s.detail}</div></div><span class="pill ${s.status === 'REJECTED' || s.status === 'DENIED' ? 'bad' : s.status === '401_CHALLENGE' ? 'warn' : 'ok'}">${s.status}</span></div>`
+      ).join('');
+      document.getElementById('oauth-record').textContent = JSON.stringify(data.token_record, null, 2);
+      document.getElementById('oauth-www').textContent = data.www_authenticate || '(none — no 401 challenge needed)';
+    }
+
+    function renderMiddleware(data) {
+      const pill = document.getElementById('mw-verdict-pill');
+      pill.textContent = `${data.ok ? 'OK' : 'REFUSED'} · HTTP ${data.http_status} · session_alive=${data.session_alive}`;
+      pill.className = 'pill ' + (data.ok ? 'ok' : 'warn');
+      document.getElementById('mw-trace').innerHTML = data.trace.map(t =>
+        `<div class="step-item"><div><strong>${t.layer}</strong><div class="kv">${t.detail}</div></div><span class="pill ${t.action === 'REFUSE' ? 'bad' : 'ok'}">${t.action}</span></div>`
+      ).join('');
+      document.getElementById('mw-wire').textContent = data.wire_json_compact;
+      document.getElementById('mw-ext').textContent = JSON.stringify(data.extension, null, 2);
+    }
+
+    function renderMigration(data) {
+      const ser = data.serialization;
+      const sch = data.schema_titles;
+      const hdr = data.host_origin_validation;
+      document.getElementById('mig-summary').innerHTML =
+        `Payload bytes: <strong>${ser.v230_bytes} B → ${ser.v240_bytes} B</strong> (saved ${ser.bytes_saved} B / ${ser.percent_saved}%) · Schema titles removed: <strong>${sch.titles_removed}</strong> · Host/Origin gate: <strong>${hdr.v240_allowed ? 'ALLOW' : 'REJECT'}</strong> (${hdr.detail})`;
+      document.getElementById('mig-v230').textContent = ser.v230_preview + '\n\n--- Schema ---\n' + sch.v230_schema;
+      document.getElementById('mig-v240').textContent = ser.v240_preview + '\n\n--- Schema ---\n' + sch.v240_schema;
+      document.getElementById('mig-semantics').textContent = JSON.stringify({
+        error_and_tracing_semantics: data.error_and_tracing_semantics,
+        host_origin_validation: hdr,
+        runtime_floor: data.runtime_floor
+      }, null, 2);
+    }
+
+    document.getElementById('run-skills-btn').addEventListener('click', async () => {
+      const data = await apiPost('/api/skills/verify', {
+        skill_uri: document.getElementById('skill-uri').value,
+        tamper_mode: document.getElementById('tamper-mode').value
+      });
+      renderSkills(data);
+    });
+
+    document.getElementById('run-oauth-btn').addEventListener('click', async () => {
+      const scopes = document.getElementById('oauth-scopes').value.split(',').map(s => s.trim()).filter(Boolean);
+      const data = await apiPost('/api/oauth/stepup', {
+        tool_name: document.getElementById('oauth-tool').value,
+        auth_mode: document.getElementById('oauth-mode').value,
+        initial_scopes: scopes,
+        approve_stepup: document.getElementById('oauth-approve').checked,
+        simulate_cross_issuer_replay: document.getElementById('oauth-cross-issuer').checked
+      });
+      renderOAuth(data);
+    });
+
+    document.getElementById('run-mw-btn').addEventListener('click', async () => {
+      const method = document.getElementById('mw-method').value;
+      const toolName = document.getElementById('mw-tool').value;
+      let parsedArgs = {};
+      try { parsedArgs = JSON.parse(document.getElementById('mw-args').value || '{}'); } catch (e) {}
+      const scopes = document.getElementById('mw-scopes').value.split(',').map(s => s.trim()).filter(Boolean);
+      const params = method === 'tools/call' ? { name: toolName, arguments: parsedArgs } : {};
+      const data = await apiPost('/api/middleware/invoke', {
+        method,
+        params,
+        caller_scopes: scopes,
+        simulate_unhandled_exception: document.getElementById('mw-unhandled').checked
+      });
+      renderMiddleware(data);
+    });
+
+    document.getElementById('run-mig-btn').addEventListener('click', async () => {
+      let payload = null;
+      try { payload = JSON.parse(document.getElementById('mig-payload').value); } catch (e) {}
+      const hosts = document.getElementById('mig-hosts').value.split(',').map(s => s.trim()).filter(Boolean);
+      const origins = document.getElementById('mig-origins').value.split(',').map(s => s.trim()).filter(Boolean);
+      const data = await apiPost('/api/migration/diff', {
+        sample_payload: payload,
+        host_headers: hosts,
+        origin_headers: origins
+      });
+      renderMigration(data);
+    });
+
+    async function boot() {
+      const res = await fetch('/api/scenarios');
+      const json = await res.json();
+      const bar = document.getElementById('scenarios-bar');
+      json.scenarios.forEach(sc => {
+        const btn = document.createElement('button');
+        btn.className = 'chip-btn';
+        btn.textContent = sc.title;
+        btn.title = sc.summary;
+        btn.addEventListener('click', async () => {
+          const out = await apiPost('/api/run-scenario', { scenario_id: sc.id });
+          activateTab(out.panel);
+          if (out.panel === 'skills') renderSkills(out.result);
+          if (out.panel === 'oauth') renderOAuth(out.result);
+          if (out.panel === 'middleware') renderMiddleware(out.result.allowed_after_refusal);
+          if (out.panel === 'migration') renderMigration(out.result);
+        });
+        bar.appendChild(btn);
+      });
+
+      // Pre-populate all four tabs on load
+      renderSkills(await apiPost('/api/skills/verify', { skill_uri: 'skill://deploy-release/SKILL.md', tamper_mode: 'none' }));
+      renderOAuth(await apiPost('/api/oauth/stepup', { tool_name: 'deploy_release', initial_scopes: ['skills:read', 'tools:read'], approve_stepup: true }));
+      renderMiddleware(await apiPost('/api/middleware/invoke', { method: 'tools/call', params: { name: 'deploy_release', arguments: { release_id: 'rel-2026.12.20', environment: 'production' } }, caller_scopes: ['tools:read', 'deploy:prod'] }));
+      renderMigration(await apiPost('/api/migration/diff', { host_headers: ['127.0.0.1:8767'], origin_headers: ['http://127.0.0.1:8767', 'http://evil.example'] }));
+    }
+
+    boot();
+  </script>
+</body>
+</html>
