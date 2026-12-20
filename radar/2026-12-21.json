@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-21",
+  "generated_at": "2026-12-20T23:15:10Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.0,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "PydanticAI v2.83.0: Guardrail Decision Telemetry & Authority-Framed MCP Sandbox",
+      "url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.83.0",
+      "category": "ai_agents",
+      "score": 9.0,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.0,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "pydantic-ai-guardrail-authority-lab",
+      "why_now": "Released Dec 19, 2026, PydanticAI v2.83.0 instruments PromptInjectionDefender, DetectLoops, ToolBudgets, Permissions, and ArtifactScanning decision spans through ctx.instrumentation while isolating untrusted MCP tool catalogs and user skills inside explicit no-authority <pyai:data> frames (#14985, #18199, #18526).",
+      "vertical_slice_idea": "Build a local Guardrail Telemetry & Authority-Boundary Inspector (Python + interactive web UI, MOCK_MODE=1 with deterministic PydanticAI TestModel/FunctionModel fixtures) that compares raw untrusted MCP/skill injection against <pyai:data> authority framing, triggers CodeMode ToolBlocked halts, and renders live OpenTelemetry guardrail decision spans."
+    },
+    {
+      "title": "CNSA 2.0 Source-Code Crypto Audit & RFC 10024 Hybrid ML-KEM Lab",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/18/mdash-helps-teams-strengthen-cryptography-in-source-code/",
+      "category": "pqc",
+      "score": 8.9,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.0,
+        "leverage": 9.5,
+        "demoability": 8.5
+      },
+      "slug": "cnsa2-pqc-code-audit-mlkem-lab",
+      "why_now": "On Dec 18, 2026 Microsoft published its CNSA 2.0 / 1.0 source-code crypto-audit baseline (CWE-327/CWE-326 rules distinguishing standalone RSA<3072, P-256, Ed25519, AES-128, and SHA-256 from IETF RFC 10024 SecP256r1MLKEM768/SecP384r1MLKEM1024 hybrids) alongside accelerated 2027 Windows/AWS PQC deadlines and Open Quantum Safe's Dec 12 liboqs-python 0.17.0 deterministic ML-KEM seed release.",
+      "vertical_slice_idea": "Build a safe, local, offline CNSA 2.0 Crypto-Agility Scanner & Hybrid ML-KEM Lab (Python AST scanner + interactive web UI, MOCK_MODE=1) that flags non-compliant primitives without false-positiving on RFC 10024 hybrids, exports SARIF + CycloneDX CBOM JSON, and applies one-click crypto-agility patches backed by offline deterministic ML-KEM encapsulation simulation."
+    },
+    {
+      "title": "SWElsp: Symbol-Indexed LSP Navigation & Token-Savings Workbench",
+      "url": "https://arxiv.org/html/2612.29124v1",
+      "category": "ai_agents",
+      "score": 8.65,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.0,
+        "leverage": 8.5,
+        "demoability": 8.5
+      },
+      "slug": "swelsp-symbol-navigation-bench",
+      "why_now": "Published Dec 18, 2026 (arXiv:2612.29124) with public source code at github.com/THU-WingTecher/swelsp, SWElsp hooks LSP symbol IDs directly into coding agents' grep and traceback outputs—cutting API cost by 10.1%-21.3% on SWE-bench Multilingual and 19.8%-29.6% on SWE-QA while beating Serena and AiderMap in cost per resolved task.",
+      "vertical_slice_idea": "Build a local SWElsp Symbol-Navigation & Token-Burn Comparator (Python AST/LSP indexer + interactive web UI, MOCK_MODE=1) that replays agent exploration over a multi-file sample repo comparing Naive Grep + Windowed File Reads against SWElsp Symbol-Enriched Tracebacks and Definition Jumps, visualizing token savings and symbol call graphs."
+    }
+  ]
+}
