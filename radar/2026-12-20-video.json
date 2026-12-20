@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-20",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "mcp-sdk-v24-skills-oauth-lab",
+      "category": "ai_agents",
+      "topic": "MCP Python SDK v2.4.0: Agent Skills, Scope Step-Up OAuth & Typed Middleware",
+      "jobId": "ex-mxv9iaez-09dt",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "terminal",
+      "captions": "highlight",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Model Context Protocol Python SDK version two point four just shipped four major primitives that transform how agents load skills and authorize tools.\n\nUntil now, fetching agent skills from remote servers meant trusting unverified markdown files and bolting on custom O-Auth token plumbing. This release introduces provisional Agent Skills under S-E-P twenty-six forty, verifying file membership, byte sizes, S-H-A two fifty-six digests, and allowed-tools frontmatter parity before any skill enters model context. It also adds a batteries-included O-Auth client with P-K-C-E scope step-up and issuer-bound token storage, stopping cross-issuer replay attacks automatically. Meanwhile, S-E-P thirty-three seventy-one opens public extension points alongside typed Method Middleware and Outgoing Middleware hooks that enforce policy and stamp audit telemetry without dropping active sessions. At the same time, version two point four switches tool responses to compact JSON, strips redundant schema titles, and tightens Host and Origin validation.\n\nOvernight, our autonomous lab built and verified the Model Context Protocol version two point four Workbench in zero-dependency Python three point twelve. Running completely offline in mock mode, the four-panel app lets builders inject tampered skill manifests, step through four-oh-one scope challenges, watch middleware reject unsafe calls cleanly, and inspect two point three to two point four wire diffs across thirteen passing tests.",
+      "idempotencyKey": "overnight-2026-12-20-mcp-sdk-v24-skills-oauth-lab"
+    },
+    {
+      "rank": 2,
+      "slug": "snyk-evo-cbom-pqc-workbench",
+      "category": "pqc",
+      "topic": "Snyk Evo CBOM & Agentic Toolkit: Reachable Crypto & CNSA 2.0 Drills",
+      "jobId": "ex-mxv9ibt9-b54t",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "diner",
+      "captions": "bold",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Harvest Now, Decrypt Later attacks are already targeting today's encrypted traffic, right as Microsoft rolled out post-quantum cryptography across Windows eleven and Server twenty twenty-five.\n\nYet when security teams point coding agents at raw repositories to find vulnerable keys, blind text search misses nearly a third of real cryptographic exposure. Snyk Labs benchmarked eight hundred eighty-seven production repositories covering sixteen thousand six hundred twenty crypto uses to find out why. By giving agents a pre-indexed Cryptography Bill of Materials over the Model Context Protocol using Snyk's open-source agentic C-BOM toolkit, audit coverage jumped from seventy-one percent to ninety-three percent. Even better, query latency dropped from fifteen minutes down to two minutes at roughly one-third the token cost. The secret is separating reachable runtime cryptography, like active Go T-L-S handshakes, from dormant libraries sitting unused inside container base images, so teams stop chasing false positives.\n\nStarting today, engineering teams should generate a CycloneDX Cryptography Bill of Materials, expose it through a local Model Context Protocol index, and prioritize reachable P-two fifty-six and R-S-A two thousand forty-eight paths for M-L-KEM and M-L-D-S-A upgrades under N-S-A C-N-S-A two point zero. Our proposed offline C-BOM Compromise Drill Workbench brings that exact reachability graph and one-click migration diff right to your laptop.",
+      "idempotencyKey": "overnight-2026-12-20-snyk-evo-cbom-pqc-workbench"
+    },
+    {
+      "rank": 3,
+      "slug": "ats-proxy-smuggling-acl-lab",
+      "category": "cybersecurity",
+      "topic": "Apache Traffic Server Proxy Smuggling & Fail-Open ACL Break-and-Fix",
+      "jobId": "ex-mxv9ibzk-m5dx",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "chalkboard",
+      "captions": "highlight",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Two maximum-severity ten point zero flaws and a nine point three access bypass just hit Apache Traffic Server, exposing classic reverse-proxy trust boundaries.\n\nAcross thirty-nine patched vulnerabilities in versions nine point two point seventeen and ten point two point two, three architectural bugs stand out. First, C-V-E twenty twenty-six fifteen oh five seventy-seven triggers request smuggling when duplicated Transfer-Encoding chunked headers trick the proxy into treating a real request body as zero length, desynchronizing frontend and backend boundaries. Even worse, that regression slipped in right after an earlier April hardening change. Second, C-V-E twenty twenty-six fifteen oh five thirty-six lets attackers spoof header names when internal table lookups match on hash value and string length without full byte-by-byte verification. Third, C-V-E twenty twenty-six fifteen oh five forty-three causes IP-based remap access control lists to fail open whenever the plugin subject receives no verified client address.\n\nTo protect edge proxies immediately, upgrade to Apache Traffic Server nine point two point seventeen or ten point two point two, enforce strict single-header framing validation, and audit remap access rules so missing client identities always fail closed. Our proposed offline Reverse-Proxy Parser and Access Control Sandbox lets engineering teams safely replay synthetic wire frames against vulnerable and patched parser rules before deploying.",
+      "idempotencyKey": "overnight-2026-12-20-ats-proxy-smuggling-acl-lab"
+    }
+  ]
+}
