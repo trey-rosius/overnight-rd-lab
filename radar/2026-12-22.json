@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-22",
+  "generated_at": "2026-12-21T23:09:28Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.15,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "Unmerged-PR CI/CD Secret-Exfiltration Break-and-Fix Lab (workflow_run, Build Backends & Preview Builds)",
+      "url": "https://thehackernews.com/2026/12/attackers-run-malicious-code-in-gemini.html",
+      "category": "cybersecurity",
+      "score": 9.15,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.5,
+        "leverage": 9.5,
+        "demoability": 9.0
+      },
+      "slug": "ci-pr-secret-exfil-break-fix-lab",
+      "why_now": "Disclosed Dec 21, 2026 by SafeDep, StepSecurity, and OX Security across two attack waves (Dec 18-20): attackers bypassed GitHub's Dec 2 pull_request_target block by opening and immediately closing unmerged fork PRs that executed inside workflow_run chained jobs (exposing Gemini CLI's GEMINI_API_KEY), custom Python _build_backend.py install hooks (Genesis), and unprotected Vercel/Netlify preview builds (Supabase, tRPC, Excalidraw).",
+      "vertical_slice_idea": "Build a safe, 100% offline CI/CD Trust-Boundary Break-and-Fix Workbench (Python + web UI, MOCK_MODE=1) that parses synthetic GitHub Actions workflow_run YAML, pyproject.toml build-backend hooks, and preview-deploy configs, simulates how an unmerged fork PR reaches mock secrets (e.g., MOCK_GEMINI_API_KEY), and lets engineers apply one-click hardened patches (artifact-only split without fork checkout, environment approval gates, and fork-preview protection)."
+    },
+    {
+      "title": "MCP Python SDK v2.4.1: Agent Skills (SEP-2640), Typed Middleware (SEP-3371) & Bounded Wire Inspector",
+      "url": "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.1",
+      "category": "ai_agents",
+      "score": 9.05,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.5,
+        "leverage": 9.0,
+        "demoability": 8.5
+      },
+      "slug": "mcp-v24-skills-middleware-inspector",
+      "why_now": "Shipped Dec 18-21, 2026 in modelcontextprotocol/python-sdk v2.4.0 and v2.4.1: introduces provisional Agent Skills distribution with SHA-256 verification (SEP-2640), public Extension/MethodMiddleware hooks on both client and server (SEP-3371), batteries-included mcp.client.oauth, and v2.4.1 bounded pydantic_core.from_json() decoding plus 1,000-item elicitation caps.",
+      "vertical_slice_idea": "Build a local MCP 2.4 Skills & Middleware Policy Inspector (Python + web UI, MOCK_MODE=1) that serves a local Skills bundle with SHA-256 digest verification, intercepts tool calls through typed MethodMiddleware (on_call_tool/on_list_tools) and client middleware, stress-tests deeply nested JSON / oversized elicitation wire bounds, and visualizes live JSON-RPC policy traces."
+    },
+    {
+      "title": "Patch-Bench: Skill-Using Agent Data & Privilege Minimization Trajectory Verifier",
+      "url": "https://arxiv.org/abs/2612.30302",
+      "category": "security_tutorial",
+      "score": 8.75,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 8.5,
+        "leverage": 9.0,
+        "demoability": 8.5
+      },
+      "slug": "patchbench-agent-least-priv-lab",
+      "why_now": "Published Dec 18, 2026 (arXiv:2612.30302, accepted to ICLR 2027) with public code at github.com/teapotliid/patchbench, Patch-Bench proves across 1,960 agent runs that >90% pass functional utility tests while 62.1% violate data-access and privilege boundaries—with ~50% of violations detectable only in execution trajectories rather than final artifacts.",
+      "vertical_slice_idea": "Build a safe, offline Skill Least-Privilege & Trajectory Audit Lab (Python + web UI, MOCK_MODE=1) that replays synthetic skill-conditioned coding tasks against dual Utility and Trajectory-Safety verifiers, surfacing hidden out-of-scope file/secret reads alongside least-privilege scope patches."
+    }
+  ]
+}
