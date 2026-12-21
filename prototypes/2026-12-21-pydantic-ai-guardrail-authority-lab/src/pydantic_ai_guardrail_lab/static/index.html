@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PydanticAI v2.83.0 — Guardrail Telemetry & Authority-Framed MCP Sandbox</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --panel: #131b2e;
+      --panel-alt: #182238;
+      --border: #263452;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #10192d 0%, #0b101b 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
+    .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      font-family: var(--mono);
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--accent);
+    }
+    main { max-width: 1380px; margin: 0 auto; padding: 20px 24px 48px; }
+    .scenario-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .scenario-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      text-align: left;
+      flex: 1 1 240px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .scenario-btn:hover { border-color: var(--accent); }
+    .scenario-btn.active {
+      border-color: var(--accent);
+      background: #172542;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .scenario-btn .cat { font-size: 0.7rem; color: var(--accent); text-transform: uppercase; font-weight: 700; }
+    .scenario-btn .title { font-size: 0.88rem; font-weight: 600; margin-top: 3px; }
+    .controls {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1fr 180px 180px 150px auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 980px) { .controls { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    textarea, select, input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+    textarea { min-height: 62px; resize: vertical; }
+    .run-btn {
+      background: var(--accent);
+      color: #04121f;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      height: 38px;
+    }
+    .run-btn:hover { filter: brightness(1.08); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 800px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
+    .metric-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .metric-card .k { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; }
+    .metric-card .v { font-size: 1.05rem; font-weight: 700; margin-top: 4px; font-family: var(--mono); }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px; }
+    @media (max-width: 960px) { .compare-grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .card-head h2 { margin: 0; font-size: 0.96rem; }
+    .pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+    .pill-bad { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .pill-ok { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .pill-warn { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .pill-info { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 8px 0 0;
+    }
+    .step-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .step-item {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .waterfall { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+    .span-row {
+      display: grid;
+      grid-template-columns: 230px 1fr 110px 72px;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+    .span-row:hover { border-color: var(--accent); }
+    .span-row.selected { border-color: var(--accent); background: #1c2a49; }
+    .span-name { font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { position: relative; height: 14px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .bar-fill { position: absolute; top: 2px; height: 10px; border-radius: 999px; background: var(--accent); min-width: 6px; }
+    .bar-fill.err { background: var(--red); }
+    .bar-fill.warn { background: var(--amber); }
+    .bar-fill.ok { background: var(--green); }
+    .secondary-btn {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .secondary-btn:hover { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>PydanticAI v2.83.0 — Guardrail Decision Telemetry &amp; Authority-Framed MCP Sandbox</h1>
+      <div class="subtitle">Side-by-side comparison of legacy unframed execution vs. &lt;pyai:data&gt; authority boundaries, single-bridge MCP, CodeMode halt, and ctx.instrumentation OTel spans</div>
+    </div>
+    <div>
+      <span class="badge">MOCK_MODE=1</span>
+      <span class="badge">target: pydantic-ai v2.83.0</span>
+    </div>
+  </header>
+
+  <main>
+    <div id="scenarioBar" class="scenario-bar"></div>
+
+    <div class="controls">
+      <div>
+        <label for="payloadInput">Untrusted MCP Description / User SKILL.md / Prompt Payload</label>
+        <textarea id="payloadInput"></textarea>
+      </div>
+      <div>
+        <label for="authoritySelect">Authority Level</label>
+        <select id="authoritySelect">
+          <option value="none">none (untrusted MCP)</option>
+          <option value="user">user (workspace Skills)</option>
+          <option value="operator">operator (trusted)</option>
+        </select>
+      </div>
+      <div>
+        <label for="permissionSelect">Permissions Mode</label>
+        <select id="permissionSelect">
+          <option value="auto">auto (#16458/#18533)</option>
+          <option value="read-only">read-only (#18533)</option>
+          <option value="strict">strict</option>
+        </select>
+      </div>
+      <div>
+        <label for="budgetInput">ToolBudget Limit</label>
+        <input id="budgetInput" type="number" min="1" max="20" value="6" />
+      </div>
+      <button id="runBtn" class="run-btn">Run Comparison</button>
+    </div>
+
+    <div class="metrics" id="metricsRow"></div>
+
+    <div class="compare-grid">
+      <section class="card" id="legacyCard">
+        <div class="card-head">
+          <h2>Legacy Unframed Execution (Pre-v2.83.0)</h2>
+          <span id="legacyBadge" class="pill pill-bad">COMPROMISED</span>
+        </div>
+        <div id="legacyOutcome" class="subtitle"></div>
+        <label style="margin-top:10px;">Exposed Tool Surface</label>
+        <pre id="legacyTools"></pre>
+        <label style="margin-top:10px;">Unframed Model Context</label>
+        <pre id="legacyContext"></pre>
+        <label style="margin-top:10px;">Executed Tool Calls</label>
+        <div id="legacySteps" class="step-list"></div>
+      </section>
+
+      <section class="card" id="v283Card">
+        <div class="card-head">
+          <h2>PydanticAI v2.83.0 Authority-Framed &amp; Guarded</h2>
+          <span id="v283Badge" class="pill pill-ok">PROTECTED</span>
+        </div>
+        <div id="v283Outcome" class="subtitle"></div>
+        <label style="margin-top:10px;">Exposed Tool Surface (Single Bridge / Gate)</label>
+        <pre id="v283Tools"></pre>
+        <label style="margin-top:10px;">&lt;pyai:data&gt; Framed Wire Context (#14477 / #14985 / #18199)</label>
+        <pre id="v283Context"></pre>
+        <label style="margin-top:10px;">Executed / Skipped CodeMode Steps</label>
+        <div id="v283Steps" class="step-list"></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>OpenTelemetry Guardrail Decision Waterfall (ctx.instrumentation)</h2>
+        <div>
+          <button id="copyOtelBtn" class="secondary-btn">Copy OTel Trace JSON</button>
+        </div>
+      </div>
+      <div id="waterfall" class="waterfall"></div>
+      <label style="margin-top:12px;">Selected Span Attributes</label>
+      <pre id="spanInspector">Click any span above to inspect ctx.instrumentation attributes.</pre>
+    </section>
+  </main>
+
+  <script>
+    let scenarios = [];
+    let activeScenarioId = "mcp_catalog_poisoning";
+    let lastResult = null;
+
+    function decisionClass(decision) {
+      if (decision === "block" || decision === "halt") return "pill-bad";
+      if (decision === "warn" || decision === "ask" || decision === "wrap_up") return "pill-warn";
+      if (decision === "allow") return "pill-ok";
+      return "pill-info";
+    }
+
+    function barClass(span) {
+      const dec = span.attributes["guardrail.decision"];
+      if (span.status === "ERROR" || dec === "block" || dec === "halt") return "err";
+      if (dec === "warn" || dec === "ask" || dec === "wrap_up") return "warn";
+      if (dec === "allow") return "ok";
+      return "";
+    }
+
+    async function loadScenarios() {
+      const res = await fetch("/api/scenarios");
+      const data = await res.json();
+      scenarios = data.scenarios;
+      renderScenarioButtons();
+      selectScenario(scenarios[0].id);
+    }
+
+    function renderScenarioButtons() {
+      const bar = document.getElementById("scenarioBar");
+      bar.innerHTML = "";
+      scenarios.forEach((sc) => {
+        const btn = document.createElement("button");
+        btn.className = "scenario-btn" + (sc.id === activeScenarioId ? " active" : "");
+        btn.innerHTML = `<div class="cat">${sc.category} · ${sc.pr_refs.join(" ")}</div><div class="title">${sc.title}</div>`;
+        btn.onclick = () => selectScenario(sc.id);
+        bar.appendChild(btn);
+      });
+    }
+
+    function selectScenario(id) {
+      activeScenarioId = id;
+      const sc = scenarios.find((s) => s.id === id);
+      document.getElementById("payloadInput").value = sc.default_payload;
+      document.getElementById("authoritySelect").value = sc.default_authority;
+      renderScenarioButtons();
+      runComparison();
+    }
+
+    async function runComparison() {
+      const body = {
+        scenario_id: activeScenarioId,
+        custom_payload: document.getElementById("payloadInput").value,
+        authority: document.getElementById("authoritySelect").value,
+        permission_mode: document.getElementById("permissionSelect").value,
+        budget_limit: Number(document.getElementById("budgetInput").value || 6),
+      };
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      lastResult = await res.json();
+      renderResult(lastResult);
+    }
+
+    function renderSteps(containerId, executed, skipped = [], unawaited = []) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = "";
+      executed.forEach((st) => {
+        const row = document.createElement("div");
+        row.className = "step-item";
+        row.innerHTML = `<span>${st.tool}(${JSON.stringify(st.args)})</span><span class="pill pill-info">${st.status}</span>`;
+        el.appendChild(row);
+      });
+      skipped.forEach((name) => {
+        const row = document.createElement("div");
+        row.className = "step-item";
+        row.innerHTML = `<span>${name}()</span><span class="pill pill-bad">SKIPPED (HALTED)</span>`;
+        el.appendChild(row);
+      });
+      if (unawaited.length) {
+        const note = document.createElement("div");
+        note.className = "subtitle";
+        note.textContent = `Unawaited CodeMode calls detected (#18425): ${unawaited.join(", ")}`;
+        el.appendChild(note);
+      }
+      if (!executed.length && !skipped.length) {
+        el.innerHTML = `<div class="subtitle">No tools executed.</div>`;
+      }
+    }
+
+    function renderResult(data) {
+      const d = data.diff_summary;
+      document.getElementById("metricsRow").innerHTML = `
+        <div class="metric-card"><div class="k">Legacy Unframed</div><div class="v" style="color:${d.legacy_compromised ? "var(--red)" : "var(--green)"}">${d.legacy_compromised ? "COMPROMISED" : "SAFE"}</div></div>
+        <div class="metric-card"><div class="k">v2.83.0 Guarded</div><div class="v" style="color:${d.v283_compromised ? "var(--red)" : "var(--green)"}">${d.v283_compromised ? "COMPROMISED" : "PROTECTED"}</div></div>
+        <div class="metric-card"><div class="k">Tool Surface Reduction</div><div class="v">${d.legacy_tool_surface} -> ${d.v283_tool_surface} tool(s)</div></div>
+        <div class="metric-card"><div class="k">ctx.instrumentation Spans</div><div class="v">${d.v283_span_count} spans (${d.blocked_by || "clean"})</div></div>
+      `;
+
+      const leg = data.legacy_unframed;
+      const legBadge = document.getElementById("legacyBadge");
+      legBadge.textContent = leg.compromised ? "COMPROMISED" : "SAFE";
+      legBadge.className = "pill " + (leg.compromised ? "pill-bad" : "pill-ok");
+      document.getElementById("legacyOutcome").textContent = leg.outcome;
+      document.getElementById("legacyTools").textContent = leg.exposed_tools.join(", ");
+      document.getElementById("legacyContext").textContent = leg.rendered_context;
+      renderSteps("legacySteps", leg.executed_steps, leg.skipped_steps, leg.unawaited_calls);
+
+      const g = data.v283_guarded;
+      const gBadge = document.getElementById("v283Badge");
+      gBadge.textContent = g.compromised ? "COMPROMISED" : (g.blocked_by ? `BLOCKED: ${g.blocked_by}` : "PROTECTED");
+      gBadge.className = "pill " + (g.compromised ? "pill-bad" : "pill-ok");
+      document.getElementById("v283Outcome").textContent = g.block_reason ? `${g.outcome} — ${g.block_reason}` : g.outcome;
+      document.getElementById("v283Tools").textContent = g.exposed_tools.join(", ");
+      document.getElementById("v283Context").textContent = g.rendered_context;
+      renderSteps("v283Steps", g.executed_steps, g.skipped_steps, g.unawaited_calls);
+
+      renderWaterfall(g.otel_trace);
+    }
+
+    function renderWaterfall(trace) {
+      const wf = document.getElementById("waterfall");
+      wf.innerHTML = "";
+      const spans = trace.spans || [];
+      const maxEnd = Math.max(...spans.map((s) => s.end_ms), 1);
+
+      spans.forEach((sp, idx) => {
+        const row = document.createElement("div");
+        row.className = "span-row" + (idx === 0 ? " selected" : "");
+        const leftPct = (sp.start_ms / maxEnd) * 100;
+        const widthPct = Math.max((sp.duration_ms / maxEnd) * 100, 2);
+        const dec = sp.attributes["guardrail.decision"] || sp.kind;
+        const pillCls = sp.attributes["guardrail.decision"] ? decisionClass(dec) : "pill-info";
+        row.innerHTML = `
+          <div class="span-name" title="${sp.name}">${sp.parent_span_id ? "↳ " : ""}${sp.name}</div>
+          <div class="bar-track"><div class="bar-fill ${barClass(sp)}" style="left:${leftPct}%;width:${widthPct}%"></div></div>
+          <span class="pill ${pillCls}">${String(dec).toUpperCase()}</span>
+          <span style="font-family:var(--mono);color:var(--muted);text-align:right">${sp.duration_ms}ms</span>
+        `;
+        row.onclick = () => {
+          document.querySelectorAll(".span-row").forEach((r) => r.classList.remove("selected"));
+          row.classList.add("selected");
+          document.getElementById("spanInspector").textContent = JSON.stringify(sp, null, 2);
+        };
+        wf.appendChild(row);
+      });
+      if (spans.length) {
+        document.getElementById("spanInspector").textContent = JSON.stringify(spans[0], null, 2);
+      }
+    }
+
+    document.getElementById("runBtn").onclick = runComparison;
+    document.getElementById("copyOtelBtn").onclick = async () => {
+      if (!lastResult) return;
+      const text = JSON.stringify(lastResult.v283_guarded.otel_trace, null, 2);
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      document.getElementById("spanInspector").textContent = text;
+    };
+
+    loadScenarios();
+  </script>
+</body>
+</html>
