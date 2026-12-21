@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-21",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "pydantic-ai-guardrail-authority-lab",
+      "category": "ai_agents",
+      "topic": "PydanticAI v2.83.0: Guardrail Telemetry & Authority-Framed MCP Sandbox",
+      "jobId": "ex-mxwp0rdg-r3hz",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "synthwave",
+      "captions": "lowerthird",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Most agent guardrails fail silently because untrusted tool catalogs look identical to developer instructions inside the same model prompt.\n\nPydantic A-I version two point eighty-three fixes this with strict authority boundaries and unified OpenTelemetry decision spans. First, any Model Context Protocol server running at none authority collapses behind a single bridge tool, with its entire catalog wrapped inside a strict no-authority data frame. User workspace skills load the exact same way, stripping hidden instructions of system privilege before the model ever sees them. Second, Code Mode now runs input guardrails in parallel and halts execution immediately whenever a nested tool raises Tool Blocked, while catching unawaited calls before damage happens. Third, every guardrail decision, from Prompt Injection Defender and Detect Loops to Tool Budgets, Wrap Up At Limits, Permissions, and Artifact Scanning, emits structured spans through context instrumentation with clear capability attribution and typed budget counters.\n\nOvernight, our autonomous lab built and verified a zero dependency Python three point twelve Guardrail Telemetry and Authority Boundary Inspector. Running completely offline in mock mode with zero external keys, the interactive workbench compares legacy unframed injection against version two point eighty-three framing across four realistic scenarios, lets builders test custom payloads, and exports OpenTelemetry span waterfalls across eleven passing automated tests.",
+      "idempotencyKey": "overnight-2026-12-21-pydantic-ai-guardrail-authority-lab"
+    },
+    {
+      "rank": 2,
+      "slug": "cnsa2-pqc-code-audit-mlkem-lab",
+      "category": "pqc",
+      "topic": "CNSA 2.0 Crypto Audit & RFC 10024 Hybrid ML-KEM Readiness Lab",
+      "jobId": "ex-mxwp0sqp-yi3f",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "greenboard",
+      "captions": "marker",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Harvest Now, Decrypt Later attacks threaten long-lived secrets today, while Windows and Amazon Web Services just accelerated post-quantum timelines toward twenty twenty-seven.\n\nThis week, Microsoft published its Commercial National Security Algorithm Suite two point zero source code audit baseline, aligned with N-S-A advisory guidance to hunt down quantum-vulnerable cryptography. Using weakness identifiers C-W-E three twenty-six and three twenty-seven, the baseline flags standalone R-S-A under three thousand seventy-two bits, elliptic curve P-two fifty-six, Ed twenty-five five nineteen, A-E-S one twenty-eight, and S-H-A two fifty-six across application code and T-L-S configs. Just as important, it eliminates noisy false positives by flagging draft Kyber ciphers as non-compliant while explicitly exempting standardized R-F-C ten thousand twenty-four hybrids combining elliptic curves with FIPS two oh three M-L-KEM seven sixty-eight or ten twenty-four. Combined with Open Quantum Safe's lib-oqs Python zero point seventeen release, engineers can now verify deterministic seeded M-L-KEM key encapsulations reproducibly in local tests.\n\nStart fixing your repositories today by scanning abstract syntax trees for weak standalone primitives, exporting a CycloneDX Cryptography Bill of Materials and S-A-R-I-F report, and upgrading key exchanges to standardized M-L-KEM hybrids. Our proposed offline Crypto Agility Scanner and Hybrid M-L-KEM Readiness Lab brings those exact call-site diffs, one-click agility patches, and seeded handshake checks straight to your laptop.",
+      "idempotencyKey": "overnight-2026-12-21-cnsa2-pqc-code-audit-mlkem-lab"
+    },
+    {
+      "rank": 3,
+      "slug": "swelsp-symbol-navigation-bench",
+      "category": "ai_agents",
+      "topic": "SWElsp: Symbol-Indexed LSP Navigation for Coding Agents",
+      "jobId": "ex-mxwp0svk-8dcr",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "graph",
+      "captions": "karaoke",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Coding agents burn thousands of wasted tokens grepping blind text and reading entire files just to trace one bug.\n\nPublished this week on arXiv with public source code, S-W-E L-S-P solves agent over-reading without adding heavy custom tool suites. Instead of forcing models to learn complex new plugins, S-W-E L-S-P hooks Language Server Protocol symbol indexes directly into normal bash, grep, and traceback outputs. Whenever a search matches a line or a stack trace crashes, the agent automatically receives exact document symbol identifiers, definitions, and cross-file references inline inside the command output. That compact structural signal transforms code exploration completely, turning noisy multi-turn searches into direct symbol jumps. Across rigorous benchmarks, search and file-read output shrinks by thirty to forty-one percent, cutting A-P-I costs up to twenty-one point three percent on multi-language software tasks and nearly thirty percent on repository question answering, while beating Serena and AiderMap on cost per resolved issue.\n\nOur vertical slice idea brings this speed-up to any local workstation: an offline S-W-E L-S-P Symbol Navigation and Token Burn Comparator running in deterministic mock mode. Using a Python abstract syntax tree symbol resolver over sample multi-file repositories, builders can replay naive windowed file reads beside symbol-enriched tracebacks and measure exact token savings before shipping.",
+      "idempotencyKey": "overnight-2026-12-21-swelsp-symbol-navigation-bench"
+    }
+  ]
+}
