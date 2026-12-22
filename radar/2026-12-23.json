@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-23",
+  "generated_at": "2026-12-22T23:12:00Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.15,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "LiteLLM AI Gateway & MCP OAuth SSRF Break-and-Fix Security Lab",
+      "url": "https://github.com/BerriAI/litellm/security/advisories/GHSA-6g5v-v6mm-qqfv",
+      "category": "cybersecurity",
+      "score": 9.15,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.5,
+        "leverage": 9.5,
+        "demoability": 9.0
+      },
+      "slug": "litellm-gateway-mcp-ssrf-lab",
+      "why_now": "On Dec 18, 2026 BerriAI published five critical LiteLLM Proxy advisories (highlighted by Cloud Security Alliance on Dec 20–21): GHSA-6g5v-v6mm-qqfv (CVSS 9.9 mixed-case form Content-Type auth-vs-handler parser differential leaking upstream API keys and LITELLM_MASTER_KEY), GHSA-w3rf-r5cc-8jcg (8.8 spend-log injection to proxy_admin + custom_code sandbox escape), GHSA-9wxp-g93x-vmcv (8.2 unauthenticated 401 budget-DoS), and GHSA-p8hg-wgxh-3m7x (7.5 OAuth MCP discovery SSRF to cloud metadata).",
+      "vertical_slice_idea": "Build a safe, strictly local, offline AI Gateway & MCP Security Break-and-Fix Sandbox (Python/FastAPI + interactive web UI, MOCK_MODE=1) with a mock metadata stub (127.0.0.1) that toggles between Vulnerable (<=1.114.0) and Hardened (1.114.1+) modes—reproducing mixed-case Content-Type parser differentials, malicious MCP .well-known OAuth discovery SSRF, and 401 spend-ledger DoS alongside live header/body-parse diffs and proxy remediations."
+    },
+    {
+      "title": "ADK Concept-First Semantic Router & sqlglot AST-Guarded Remote MCP",
+      "url": "https://developers.googleblog.com/how-google-builds-a-data-center-supply-chain-ai-platform-with-adk-and-mcp/",
+      "category": "cloud_serverless",
+      "score": 8.65,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.0,
+        "leverage": 8.5,
+        "demoability": 8.5
+      },
+      "slug": "adk-semantic-sqlglot-mcp-guard",
+      "why_now": "Published Dec 22, 2026 on the Google Developers Blog, Google detailed how its production ADK + Remote MCP supply-chain platform eliminates hallucinated joins and prompt-injected privilege escalation by routing queries through versioned semantic contracts and a sqlglot AST validator that injects snapshot pinning and entry-boundary SSO user_tier filters unselectable by the model.",
+      "vertical_slice_idea": "Build a local ADK-Pattern Semantic Contract & sqlglot AST-Guarded MCP Server (Python + sqlglot + SQLite + web UI, MOCK_MODE=1) comparing Raw Schema Prompting against Concept-First Semantic Routing—showing real AST rewriting, mandatory filter/snapshot enforcement, server-side IAM tier isolation, and blocked SQL injection or tier-escalation attempts."
+    },
+    {
+      "title": "Paper2ALE: Evidence-Grounded Protocol-Aware Verifier & Harbor Task Compiler",
+      "url": "https://arxiv.org/html/2612.31191",
+      "category": "ai_agents",
+      "score": 8.5,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 8.5,
+        "leverage": 8.5,
+        "demoability": 8.5
+      },
+      "slug": "paper2ale-protocol-verifier-lab",
+      "why_now": "Released Dec 18, 2026 (arXiv:2612.31191) with public code at github.com/ruihuabunny/ALE-factory, Paper2ALE synthesizes Harbor-format agent benchmarks with claim-protocol-artifact-criterion alignment—exposing how frontier agents match numeric outputs while violating protocols—and directly aligns with Kaggle's active $400,000 Agent Harness on Physical-Engineering's Last Exam competition (open through Jan 5, 2027).",
+      "vertical_slice_idea": "Build a local Paper2ALE Claim-Protocol-Artifact Verifier Workbench (Python + Harbor-compatible task fixtures + web UI, MOCK_MODE=1) that replays deterministic agent trajectories against both a naive Numeric-Only Grader and a Paper2ALE Protocol-Aware Verifier, visually catching silent protocol drift, skipped solver steps, and upstream error propagation."
+    }
+  ]
+}
