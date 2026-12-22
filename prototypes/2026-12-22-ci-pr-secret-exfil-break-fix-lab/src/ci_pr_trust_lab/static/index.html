@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CI/CD Trust-Boundary Break-and-Fix Workbench</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --panel: #121a2b;
+      --panel-alt: #172136;
+      --border: #253352;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --blue: #60a5fa;
+      --blue-bg: rgba(96, 165, 250, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #0f1625;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .badges { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .pill.mock { color: var(--blue); border-color: rgba(96,165,250,0.4); background: var(--blue-bg); }
+    .pill.exposed { color: var(--red); border-color: rgba(248,113,113,0.45); background: var(--red-bg); }
+    .pill.blocked { color: var(--green); border-color: rgba(52,211,153,0.45); background: var(--green-bg); }
+    main { max-width: 1360px; margin: 0 auto; padding: 20px 24px 40px; }
+    .scenario-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .scenario-btn {
+      text-align: left;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .scenario-btn:hover { border-color: var(--blue); }
+    .scenario-btn.active {
+      border-color: var(--blue);
+      background: var(--panel-alt);
+      box-shadow: 0 0 0 1px rgba(96,165,250,0.35);
+    }
+    .scenario-btn .cat { font-size: 11px; color: var(--blue); font-weight: 600; text-transform: uppercase; }
+    .scenario-btn .title { font-size: 14px; font-weight: 600; margin: 4px 0; }
+    .scenario-btn .disc { font-size: 11px; color: var(--muted); }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 900px) { .pipeline { grid-template-columns: 1fr; } }
+    .node {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      position: relative;
+    }
+    .node.attacker { border-color: rgba(251,191,36,0.5); background: linear-gradient(180deg, rgba(251,191,36,0.08), var(--panel)); }
+    .node.breached { border-color: rgba(248,113,113,0.65); background: linear-gradient(180deg, rgba(248,113,113,0.12), var(--panel)); }
+    .node.blocked { border-color: rgba(52,211,153,0.65); background: linear-gradient(180deg, rgba(52,211,153,0.12), var(--panel)); }
+    .node .n-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+    .node .n-state { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; }
+    .node.attacker .n-state { background: var(--amber-bg); color: var(--amber); }
+    .node.breached .n-state { background: var(--red-bg); color: var(--red); }
+    .node.blocked .n-state { background: var(--green-bg); color: var(--green); }
+    .node.safe .n-state { background: var(--blue-bg); color: var(--blue); }
+    .node .n-sum { margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .grid {
+      display: grid;
+      grid-template-columns: 420px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    button.action {
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.action.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    button.action.fix { background: rgba(52,211,153,0.16); border-color: rgba(52,211,153,0.5); color: var(--green); }
+    button.action:hover { filter: brightness(1.1); }
+    .toggle-list { display: flex; flex-direction: column; gap: 8px; }
+    .toggle-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel-alt);
+      cursor: pointer;
+    }
+    .toggle-item input { margin-top: 3px; accent-color: var(--green); }
+    .toggle-item .t-label { font-size: 13px; font-weight: 600; }
+    .toggle-item .t-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .finding {
+      border-left: 3px solid var(--red);
+      background: var(--panel-alt);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 8px;
+    }
+    .finding.HIGH { border-left-color: var(--amber); }
+    .finding .f-title { font-size: 13px; font-weight: 600; }
+    .finding .f-detail { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .finding .f-ev { font-family: var(--mono); font-size: 11px; color: var(--blue); margin-top: 4px; }
+    .trace-step {
+      display: grid;
+      grid-template-columns: 30px 115px minmax(0, 1fr);
+      gap: 10px;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+      font-size: 12px;
+    }
+    .trace-step:last-child { border-bottom: none; }
+    .step-num { font-family: var(--mono); color: var(--muted); }
+    .dec {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-align: center;
+    }
+    .dec.EXPOSED, .dec.UNTRUSTED_EXEC { background: var(--red-bg); color: var(--red); }
+    .dec.BLOCKED, .dec.SAFE_BUILD { background: var(--green-bg); color: var(--green); }
+    .dec.TRIGGERED, .dec.UNTRUSTED_INPUT, .dec.CHECKED_OUT { background: var(--amber-bg); color: var(--amber); }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tab-btn {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab-btn.active { color: var(--text); border-color: var(--blue); background: rgba(96,165,250,0.12); }
+    textarea.editor, pre.diff-view {
+      width: 100%;
+      min-height: 290px;
+      background: #080c14;
+      color: #dbe7ff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      overflow: auto;
+      margin: 0;
+      resize: vertical;
+    }
+    .diff-add { color: #34d399; }
+    .diff-del { color: #f87171; }
+    .diff-hdr { color: #60a5fa; }
+    .meta-row { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>CI/CD Trust-Boundary Break-and-Fix Workbench</h1>
+    <p>Unmerged-PR secret-exfiltration simulator: workflow_run, PEP 517 build backends &amp; fork preview builds</p>
+  </div>
+  <div class="badges">
+    <span class="pill mock" id="modeBadge">MOCK_MODE=1 (Offline Safe)</span>
+    <span class="pill exposed" id="verdictBadge">LOADING...</span>
+  </div>
+</header>
+
+<main>
+  <div class="scenario-bar" id="scenarioBar"></div>
+  <div class="pipeline" id="pipelineNodes"></div>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Simulation Controls</h2>
+        <div class="meta-row" id="scenarioSummary"></div>
+        <label class="toggle-item" style="margin-bottom:8px;">
+          <input type="checkbox" id="closePrCheck" checked />
+          <div>
+            <div class="t-label">Close Fork PR Immediately (Unmerged Bypass)</div>
+            <div class="t-desc">Models attackers opening and closing PR #404 to trigger downstream workflow_run / preview runs.</div>
+          </div>
+        </label>
+        <div class="btn-row">
+          <button class="action primary" id="runSimBtn">Simulate Attack Trace</button>
+          <button class="action fix" id="applyRecBtn">Apply Recommended Fixes</button>
+          <button class="action" id="resetVulnBtn">Reset Vulnerable</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>One-Click Hardening Patches</h2>
+        <div class="toggle-list" id="controlsList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Trust-Boundary Findings</h2>
+        <div id="findingsList"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Dry-Run Exfiltration &amp; Defense Trace</h2>
+        <div id="traceList"></div>
+      </div>
+
+      <div class="card">
+        <h2>Config Workbench &amp; Unified Patch Diffs</h2>
+        <div class="tabs" id="editorTabs">
+          <button class="tab-btn active" data-tab="workflow_yaml">.github/workflows/ci.yml</button>
+          <button class="tab-btn" data-tab="pyproject_toml">pyproject.toml</button>
+          <button class="tab-btn" data-tab="build_backend_py">_build_backend.py (AST)</button>
+          <button class="tab-btn" data-tab="preview_config">vercel.json / preview</button>
+          <button class="tab-btn" data-tab="diffs">Patched Unified Diffs</button>
+        </div>
+        <textarea class="editor" id="codeEditor" spellcheck="false"></textarea>
+        <pre class="diff-view" id="diffViewer" style="display:none;"></pre>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const state = {
+  scenarios: [],
+  controlsCatalog: {},
+  currentScenarioId: null,
+  files: { workflow_yaml: "", pyproject_toml: "", build_backend_py: "", preview_config: "" },
+  activeControls: new Set(),
+  activeTab: "workflow_yaml",
+  lastResult: null,
+};
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function renderScenarios() {
+  const bar = document.getElementById("scenarioBar");
+  bar.innerHTML = "";
+  state.scenarios.forEach((sc) => {
+    const btn = document.createElement("button");
+    btn.className = "scenario-btn" + (sc.id === state.currentScenarioId ? " active" : "");
+    btn.innerHTML = `
+      <div class="cat">${escapeHtml(sc.category)}</div>
+      <div class="title">${escapeHtml(sc.title)}</div>
+      <div class="disc">${escapeHtml(sc.disclosure)}</div>
+    `;
+    btn.onclick = () => selectScenario(sc.id);
+    bar.appendChild(btn);
+  });
+}
+
+function renderControls() {
+  const sc = state.scenarios.find((s) => s.id === state.currentScenarioId);
+  const list = document.getElementById("controlsList");
+  list.innerHTML = "";
+  const controlIds = sc ? sc.available_controls : Object.keys(state.controlsCatalog);
+  controlIds.forEach((cid) => {
+    const meta = state.controlsCatalog[cid];
+    if (!meta) return;
+    const item = document.createElement("label");
+    item.className = "toggle-item";
+    const checked = state.activeControls.has(cid) ? "checked" : "";
+    item.innerHTML = `
+      <input type="checkbox" value="${escapeHtml(cid)}" ${checked} />
+      <div>
+        <div class="t-label">${escapeHtml(meta.label)}</div>
+        <div class="t-desc">${escapeHtml(meta.summary)}</div>
+      </div>
+    `;
+    item.querySelector("input").onchange = (e) => {
+      if (e.target.checked) state.activeControls.add(cid);
+      else state.activeControls.delete(cid);
+      runSimulation();
+    };
+    list.appendChild(item);
+  });
+}
+
+function renderResults(res) {
+  state.lastResult = res;
+  const badge = document.getElementById("verdictBadge");
+  if (res.outcome === "EXPOSED") {
+    badge.className = "pill exposed";
+    badge.textContent = `EXPOSED (${res.severity} · Risk ${res.risk_score}/10 · Secrets: ${res.exposed_secrets.join(", ")})`;
+  } else {
+    badge.className = "pill blocked";
+    badge.textContent = `BLOCKED at ${res.blocked_at_stage} (Risk ${res.risk_score}/10)`;
+  }
+
+  const pipe = document.getElementById("pipelineNodes");
+  pipe.innerHTML = res.nodes.map((n) => `
+    <div class="node ${escapeHtml(n.status)}">
+      <div class="n-head">
+        <span>${escapeHtml(n.label)}</span>
+        <span class="n-state">${escapeHtml(n.status)}</span>
+      </div>
+      <div class="n-sum">${escapeHtml(n.summary)}</div>
+    </div>
+  `).join("");
+
+  const fList = document.getElementById("findingsList");
+  if (!res.findings.length) {
+    fList.innerHTML = `<div class="meta-row" style="color:var(--green);">No active trust-boundary violations detected.</div>`;
+  } else {
+    fList.innerHTML = res.findings.map((f) => `
+      <div class="finding ${escapeHtml(f.severity)}">
+        <div class="f-title">[${escapeHtml(f.severity)}] ${escapeHtml(f.title)}</div>
+        <div class="f-detail">${escapeHtml(f.detail)}</div>
+        <div class="f-ev">Evidence: ${escapeHtml(f.evidence)}</div>
+      </div>
+    `).join("");
+  }
+
+  const tList = document.getElementById("traceList");
+  tList.innerHTML = res.trace_steps.map((t) => `
+    <div class="trace-step">
+      <div class="step-num">#${t.step}</div>
+      <div class="dec ${escapeHtml(t.decision)}">${escapeHtml(t.decision)}</div>
+      <div>
+        <div><strong>${escapeHtml(t.actor)}:</strong> ${escapeHtml(t.action)}</div>
+        <div style="color:var(--muted); margin-top:2px;">${escapeHtml(t.detail)}</div>
+      </div>
+    </div>
+  `).join("");
+
+  renderEditorOrDiff();
+}
+
+function renderEditorOrDiff() {
+  const editor = document.getElementById("codeEditor");
+  const diffViewer = document.getElementById("diffViewer");
+  if (state.activeTab === "diffs") {
+    editor.style.display = "none";
+    diffViewer.style.display = "block";
+    const diffs = (state.lastResult && state.lastResult.diffs) || {};
+    const combined = [diffs.workflow_yaml, diffs.pyproject_toml, diffs.preview_config]
+      .filter((d) => d && d.trim())
+      .join("\n");
+    if (!combined) {
+      diffViewer.innerHTML = `<span style="color:var(--muted)">No patches applied yet. Toggle a hardening control on the left to inspect the unified diff.</span>`;
+      return;
+    }
+    diffViewer.innerHTML = combined.split("\n").map((line) => {
+      if (line.startsWith("+") && !line.startsWith("+++")) return `<span class="diff-add">${escapeHtml(line)}</span>`;
+      if (line.startsWith("-") && !line.startsWith("---")) return `<span class="diff-del">${escapeHtml(line)}</span>`;
+      if (line.startsWith("@@") || line.startsWith("---") || line.startsWith("+++")) return `<span class="diff-hdr">${escapeHtml(line)}</span>`;
+      return escapeHtml(line);
+    }).join("\n");
+  } else {
+    diffViewer.style.display = "none";
+    editor.style.display = "block";
+    editor.value = state.files[state.activeTab] || "";
+  }
+}
+
+async function runSimulation() {
+  const res = await fetch("/api/simulate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      scenario_id: state.currentScenarioId,
+      files: state.files,
+      controls: Array.from(state.activeControls),
+      close_pr_immediately: document.getElementById("closePrCheck").checked,
+    }),
+  });
+  const data = await res.json();
+  renderResults(data);
+}
+
+function selectScenario(id) {
+  const sc = state.scenarios.find((s) => s.id === id);
+  if (!sc) return;
+  state.currentScenarioId = sc.id;
+  state.files = { ...sc.files };
+  state.activeControls = new Set();
+  document.getElementById("scenarioSummary").textContent = sc.summary;
+  renderScenarios();
+  renderControls();
+  renderEditorOrDiff();
+  runSimulation();
+}
+
+async function init() {
+  const resp = await fetch("/api/scenarios");
+  const data = await resp.json();
+  state.scenarios = data.scenarios;
+  state.controlsCatalog = data.controls;
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.activeTab = btn.dataset.tab;
+      renderEditorOrDiff();
+    };
+  });
+
+  document.getElementById("codeEditor").oninput = (e) => {
+    if (state.activeTab !== "diffs") {
+      state.files[state.activeTab] = e.target.value;
+    }
+  };
+  document.getElementById("runSimBtn").onclick = runSimulation;
+  document.getElementById("closePrCheck").onchange = runSimulation;
+  document.getElementById("applyRecBtn").onclick = () => {
+    const sc = state.scenarios.find((s) => s.id === state.currentScenarioId);
+    if (!sc) return;
+    state.activeControls = new Set(sc.recommended_controls);
+    renderControls();
+    runSimulation();
+  };
+  document.getElementById("resetVulnBtn").onclick = () => {
+    selectScenario(state.currentScenarioId);
+  };
+
+  if (state.scenarios.length > 0) {
+    selectScenario(state.scenarios[0].id);
+  }
+}
+
+init();
+</script>
+</body>
+</html>
