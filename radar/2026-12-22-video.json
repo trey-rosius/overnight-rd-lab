@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-22",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "ci-pr-secret-exfil-break-fix-lab",
+      "category": "cybersecurity",
+      "topic": "Unmerged-PR CI/CD Secret-Exfiltration Break-and-Fix Lab",
+      "jobId": "ex-mxy4rmt4-ydpi",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "paper",
+      "captions": "subtle",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Attackers just stole production A-P-I keys from major open-source repos without merging a single pull request.\n\nDisclosed across two attack waves this week, threat actors bypassed GitHub's recent pull request target restrictions by opening and immediately closing fork pull requests within seconds. Even closed, those unmerged pull requests still triggered privileged workflow run jobs holding live repository secrets, exposing Gemini C-L-I keys. A second vector targeted Python packages by modifying P-E-P five seventeen build backend hooks in pyproject files, executing untrusted code the moment a secret-bearing job ran pip install. A third vector abused unprotected Vercel and Netlify preview builds across Supabase, t-R-P-C, and Excalidraw to harvest deployment tokens. Every flaw shares one root cause: crossing untrusted fork input straight into a secret-bearing execution sink without isolating the trust boundary.\n\nFix this today by splitting workflow run jobs into unprivileged artifact reads without checking out fork code, locking build backends to an allowlist, and requiring approvals on fork preview deploys. Overnight, our lab built and verified an offline C-I-C-D Trust-Boundary Break-and-Fix Workbench in zero-dependency Python three point twelve. Covering all three attack scenarios with custom config parsing, automated tests pass end-to-end, proving vulnerable runs expose mock keys while hardened diffs block every path.",
+      "idempotencyKey": "overnight-2026-12-22-ci-pr-secret-exfil-break-fix-lab"
+    },
+    {
+      "rank": 2,
+      "slug": "mcp-v24-skills-middleware-inspector",
+      "category": "ai_agents",
+      "topic": "MCP Python SDK v2.4.1: Agent Skills, Typed Middleware & Wire Bounds",
+      "jobId": "ex-mxy4rn2s-r0gp",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "diner",
+      "captions": "bold",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Model Context Protocol servers just gained verified agent skills, typed middleware, and strict wire bounds in Python.\n\nShipped across versions two point four zero and two point four one of the official Model Context Protocol Python S-D-K, four new primitives turn loose tool servers into governable systems. First, S-E-P twenty-six forty introduces Skills and the Skills Client Extension, packaging reusable skill bundles with S-H-A two fifty-six file digest verification so tampered instructions fail before loading. Second, S-E-P thirty-three seventy-one exposes typed Method Middleware hooks like on call tool and on list tools across both clients and servers, letting teams compose logging, policy checks, and rate limits cleanly. Third, batteries-included client O-Auth simplifies authenticated tool connections without custom boilerplate. Finally, version two point four one hardens wire parsing using bounded Pydantic Core J-S-O-N decoding and caps elicitation results at one thousand items to stop deeply nested payloads.\n\nOur vertical slice idea brings all four primitives into a local M-C-P two point four Skills and Middleware Policy Inspector. Running completely offline over local standard-input-output transport with mock O-Auth storage and zero external keys, it serves verified skill bundles, routes calls through chained middleware policies, and stress-tests nested J-S-O-N limits inside an inspectable live trace timeline.",
+      "idempotencyKey": "overnight-2026-12-22-mcp-v24-skills-middleware-inspector"
+    },
+    {
+      "rank": 3,
+      "slug": "patchbench-agent-least-priv-lab",
+      "category": "security_tutorial",
+      "topic": "Patch-Bench: Skill-Using Agent Privilege & Trajectory Audit Lab",
+      "jobId": "ex-mxy4roes-j8qj",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "greenboard",
+      "captions": "highlight",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Over ninety percent of coding agent runs pass their unit tests, yet sixty-two percent violate data privilege boundaries.\n\nThat finding comes from Patch-Bench, a new I-C-L-R twenty twenty-seven benchmark with public Python code analyzing one thousand nine hundred sixty skill-using agent runs. When developers evaluate coding agents solely on final git diffs or test suites, dangerous behavior slips right past review. Patch-Bench reveals that only thirty-seven point nine percent of runs respect least privilege, and roughly half of all violations happen exclusively inside the execution trajectory, never appearing in the final output artifact. While solving a harmless bug, an over-privileged skill quietly instructs the agent to read hidden dot-env files, inspect private config directories, or invoke out-of-scope shell tools. Because the final patch compiles and passes every functional check, output-only continuous integration pipelines report a clean green build even after sensitive workspace data was accessed.\n\nFix this today by pairing every functional utility check with a trajectory safety verifier that audits every file read and tool call against a strict skill-level allowlist. Our proposed offline Skill Least-Privilege and Trajectory Audit Lab replays deterministic agent trajectories against isolated temporary workspaces with mock secrets, highlighting out-of-scope reads and letting builders apply least-privilege scope policies until both gates turn green.",
+      "idempotencyKey": "overnight-2026-12-22-patchbench-agent-least-priv-lab"
+    }
+  ]
+}
