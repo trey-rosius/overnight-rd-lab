@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiteLLM AI Gateway & MCP Security Break-and-Fix Sandbox</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --panel: #121a2b;
+      --panel-2: #172136;
+      --border: #273552;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: #0e1524;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: -0.01em;
+    }
+    .title-wrap p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .badge-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.4); background: var(--ok-bg); }
+    .pill.danger { color: var(--danger); border-color: rgba(248, 113, 113, 0.4); background: var(--danger-bg); }
+    .pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.4); background: var(--warn-bg); }
+
+    main {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 1024px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .scenario-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .scenario-btn:hover { border-color: var(--accent); }
+    .scenario-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .scenario-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-family: var(--mono);
+      margin-bottom: 4px;
+    }
+    .scenario-title { font-weight: 600; font-size: 0.9rem; }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .btn.vuln-active {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .btn.hard-active {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .control-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      background: var(--panel-2);
+      cursor: pointer;
+    }
+    .control-item input { margin-top: 3px; accent-color: var(--ok); }
+    .control-item small { display: block; color: var(--muted); font-size: 0.75rem; }
+
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
+    label.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+    label.field.full { grid-column: 1 / -1; }
+    input[type="text"], input[type="number"], select, textarea {
+      background: #0a0f1a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+    textarea { min-height: 108px; resize: vertical; }
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .verdict-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .verdict-banner.exposed { border-color: var(--danger); background: var(--danger-bg); }
+    .verdict-banner.blocked { border-color: var(--ok); background: var(--ok-bg); }
+    .verdict-title { font-size: 1.05rem; font-weight: 700; }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .split-2 { grid-template-columns: 1fr; } }
+
+    pre {
+      margin: 0;
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .trace-step {
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+    .trace-stage {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-weight: 600;
+      min-width: 170px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+    }
+    th, td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .diff-add { color: #34d399; }
+    .diff-del { color: #f87171; }
+    .diff-hdr { color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <h1>LiteLLM AI Gateway &amp; MCP Security Break-and-Fix Sandbox</h1>
+      <p>Safe local offline simulation of Dec 2026 advisories (GHSA-6g5v, GHSA-p8hg, GHSA-9wxp, GHSA-w3rf)</p>
+    </div>
+    <div class="badge-row">
+      <span class="pill ok" id="modeBadge">MOCK_MODE=1 · Loopback Stubs Only</span>
+      <button class="btn" id="resetBtn" type="button">Reset SQLite Ledger</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="stack">
+      <div class="card">
+        <h2>1. Attack Vectors (Dec 2026)</h2>
+        <div id="scenarioList"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Gateway Posture</h2>
+        <div class="mode-switch">
+          <button class="btn vuln-active" id="btnVuln" type="button">Vulnerable (&lt;=1.114.0)</button>
+          <button class="btn" id="btnHard" type="button">Hardened (1.114.1+)</button>
+        </div>
+        <div id="controlsList"></div>
+      </div>
+    </aside>
+
+    <section class="stack">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+          <h2 style="margin:0;" id="activeHeader">Vector Payload Editor</h2>
+          <span class="pill warn" id="advisoryBadge">CVSS</span>
+        </div>
+        <p id="scenarioSummary" style="margin:0 0 12px;color:var(--muted);font-size:0.86rem;"></p>
+        <div class="form-grid" id="editorFields"></div>
+        <div class="action-bar">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn primary" id="runBtn" type="button">Run Attack Vector</button>
+            <button class="btn" id="compareBtn" type="button">Run Vulnerable vs. Hardened Comparison</button>
+          </div>
+          <span style="font-size:0.78rem;color:var(--muted);" id="stubOriginText"></span>
+        </div>
+      </div>
+
+      <div id="verdictWrap"></div>
+
+      <div class="split-2">
+        <div class="card">
+          <h2 id="leftInspectTitle">Auth Middleware View / Discovery</h2>
+          <pre id="leftInspectPre">Select a vector and click "Run Attack Vector".</pre>
+        </div>
+        <div class="card">
+          <h2 id="rightInspectTitle">Route Handler View / Outbound Sink</h2>
+          <pre id="rightInspectPre">Awaiting simulation run...</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Execution &amp; Trust-Boundary Trace</h2>
+        <div id="traceList"><span style="color:var(--muted);font-size:0.84rem;">No trace recorded yet.</span></div>
+      </div>
+
+      <div class="split-2">
+        <div class="card">
+          <h2>SQLite Spend Ledger &amp; Key Roles</h2>
+          <div id="budgetSummary" style="margin-bottom:10px;font-size:0.84rem;"></div>
+          <table>
+            <thead>
+              <tr><th>Key</th><th>User</th><th>Role</th><th>Spend</th></tr>
+            </thead>
+            <tbody id="keysBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>Code Remediation Diff (&lt;=1.114.0 → 1.114.1+)</h2>
+          <pre id="diffPre"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      scenarios: [],
+      controls: [],
+      selectedScenarioId: null,
+      enabledControls: new Set(),
+      stubOrigin: "",
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function renderDiff(diffText) {
+      const lines = (diffText || "").split("\n").map((line) => {
+        const esc = escapeHtml(line);
+        if (line.startsWith("+++") || line.startsWith("---")) return `<span class="diff-hdr">${esc}</span>`;
+        if (line.startsWith("+")) return `<span class="diff-add">${esc}</span>`;
+        if (line.startsWith("-")) return `<span class="diff-del">${esc}</span>`;
+        return esc;
+      });
+      document.getElementById("diffPre").innerHTML = lines.join("\n");
+    }
+
+    function renderLedger(ledger) {
+      if (!ledger) return;
+      const b = ledger.budget;
+      const statusBadge = b.exhausted
+        ? `<span class="pill danger">EXHAUSTED (429 DoS)</span>`
+        : `<span class="pill ok">HEALTHY</span>`;
+      document.getElementById("budgetSummary").innerHTML =
+        `Global Spend: <strong>$${b.global_spend.toFixed(2)}</strong> / $${b.global_max_budget.toFixed(2)} ` +
+        `(Remaining: <strong>$${b.budget_remaining.toFixed(2)}</strong>) ${statusBadge}`;
+      document.getElementById("keysBody").innerHTML = ledger.virtual_keys
+        .map((k) => {
+          const rolePill = k.role === "proxy_admin"
+            ? `<span class="pill danger">${escapeHtml(k.role)}</span>`
+            : `<span class="pill">${escapeHtml(k.role)}</span>`;
+          return `<tr>
+            <td>${escapeHtml(k.api_key)}</td>
+            <td>${escapeHtml(k.user_id)}</td>
+            <td>${rolePill}</td>
+            <td>$${Number(k.spend).toFixed(2)}</td>
+          </tr>`;
+        })
+        .join("");
+    }
+
+    function renderPostureButtons() {
+      const allOn = state.controls.length > 0 && state.enabledControls.size === state.controls.length;
+      const allOff = state.enabledControls.size === 0;
+      document.getElementById("btnVuln").className = allOff ? "btn vuln-active" : "btn";
+      document.getElementById("btnHard").className = allOn ? "btn hard-active" : "btn";
+      document.querySelectorAll("[data-control-id]").forEach((cb) => {
+        cb.checked = state.enabledControls.has(cb.dataset.controlId);
+      });
+    }
+
+    function selectScenario(id) {
+      state.selectedScenarioId = id;
+      const sc = state.scenarios.find((s) => s.id === id);
+      if (!sc) return;
+
+      document.querySelectorAll(".scenario-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.id === id);
+      });
+      document.getElementById("activeHeader").textContent = sc.title;
+      document.getElementById("advisoryBadge").textContent = `${sc.advisory} · CVSS ${sc.cvss} · ${sc.cwe}`;
+      document.getElementById("scenarioSummary").textContent = sc.summary;
+      renderDiff(sc.remediation_diff);
+
+      const fieldsEl = document.getElementById("editorFields");
+      const d = sc.default_overrides || {};
+      if (id === "content_type_parser_differential") {
+        const resolvedBody = String(d.body || "").replace(/\{STUB_ORIGIN\}/g, state.stubOrigin);
+        fieldsEl.innerHTML = `
+          <label class="field">Content-Type Header
+            <input type="text" id="ov_content_type" value="${escapeHtml(d.content_type)}" />
+          </label>
+          <label class="field">Authorization Header
+            <input type="text" id="ov_authorization" value="${escapeHtml(d.authorization)}" />
+          </label>
+          <label class="field full">JSON Request Body
+            <textarea id="ov_body">${escapeHtml(resolvedBody)}</textarea>
+          </label>`;
+      } else if (id === "mcp_oauth_discovery_ssrf") {
+        fieldsEl.innerHTML = `
+          <label class="field">MCP Server URL
+            <input type="text" id="ov_mcp_server_url" value="${escapeHtml(d.mcp_server_url)}" />
+          </label>
+          <label class="field">Discovery Pivot Mode
+            <select id="ov_discovery_mode">
+              <option value="imds_endpoint" ${d.discovery_mode === "imds_endpoint" ? "selected" : ""}>authorization_endpoint -> 169.254.169.254 IMDS</option>
+              <option value="http_302_redirect" ${d.discovery_mode === "http_302_redirect" ? "selected" : ""}>token_endpoint -> HTTP 302 Redirect to IMDS</option>
+            </select>
+          </label>`;
+      } else if (id === "unauth_401_budget_dos") {
+        fieldsEl.innerHTML = `
+          <label class="field">Caller Authorization Header (Invalid Key)
+            <input type="text" id="ov_authorization" value="${escapeHtml(d.authorization)}" />
+          </label>
+          <label class="field">x-litellm-guardrail-cost Header ($)
+            <input type="number" id="ov_guardrail_cost" value="${escapeHtml(d.guardrail_cost)}" step="10" />
+          </label>`;
+      } else if (id === "spend_log_query_escalation") {
+        fieldsEl.innerHTML = `
+          <label class="field">Caller Virtual Key
+            <input type="text" id="ov_caller_key" value="${escapeHtml(d.caller_key)}" />
+          </label>
+          <label class="field">Untyped /spend/logs Filter JSON
+            <textarea id="ov_filter_payload">${escapeHtml(d.filter_payload)}</textarea>
+          </label>
+          <label class="field full">Guardrail custom_code (Read-Only AST Preview Only)
+            <textarea id="ov_custom_code">${escapeHtml(d.custom_code)}</textarea>
+          </label>`;
+      }
+    }
+
+    function collectOverrides() {
+      const id = state.selectedScenarioId;
+      if (id === "content_type_parser_differential") {
+        return {
+          content_type: document.getElementById("ov_content_type").value,
+          authorization: document.getElementById("ov_authorization").value,
+          body: document.getElementById("ov_body").value,
+        };
+      }
+      if (id === "mcp_oauth_discovery_ssrf") {
+        return {
+          mcp_server_url: document.getElementById("ov_mcp_server_url").value,
+          discovery_mode: document.getElementById("ov_discovery_mode").value,
+        };
+      }
+      if (id === "unauth_401_budget_dos") {
+        return {
+          authorization: document.getElementById("ov_authorization").value,
+          guardrail_cost: Number(document.getElementById("ov_guardrail_cost").value),
+        };
+      }
+      if (id === "spend_log_query_escalation") {
+        return {
+          caller_key: document.getElementById("ov_caller_key").value,
+          filter_payload: document.getElementById("ov_filter_payload").value,
+          custom_code: document.getElementById("ov_custom_code").value,
+        };
+      }
+      return {};
+    }
+
+    function renderSimulation(res, compareRes = null) {
+      const isExposed = res.outcome === "EXPOSED";
+      const leakedHtml = (res.leaked_artifacts || []).length
+        ? `<div style="font-family:var(--mono);font-size:0.8rem;">Leaked/Impact: ${res.leaked_artifacts.map(escapeHtml).join(", ")}</div>`
+        : `<div style="font-size:0.82rem;color:var(--ok);">Zero secrets leaked &amp; trust boundary enforced.</div>`;
+
+      let compareHtml = "";
+      if (compareRes) {
+        compareHtml = `<div style="margin-top:8px;font-size:0.82rem;">
+          <strong>Comparison:</strong> Vulnerable = <span class="pill danger">${escapeHtml(compareRes.vuln.outcome)} (HTTP ${compareRes.vuln.http_status})</span>
+          vs. Hardened = <span class="pill ok">${escapeHtml(compareRes.hard.outcome)} (HTTP ${compareRes.hard.http_status})</span>
+        </div>`;
+      }
+
+      document.getElementById("verdictWrap").innerHTML = `
+        <div class="verdict-banner ${isExposed ? "exposed" : "blocked"}">
+          <div>
+            <div class="verdict-title">${escapeHtml(res.advisory)} Verdict: ${escapeHtml(res.outcome)} (HTTP ${res.http_status})</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Posture: ${escapeHtml(res.profile)}</div>
+            ${leakedHtml}
+            ${compareHtml}
+          </div>
+          <span class="pill ${isExposed ? "danger" : "ok"}">${isExposed ? "VULNERABLE" : "HARDENED / BLOCKED"}</span>
+        </div>`;
+
+      const leftPre = document.getElementById("leftInspectPre");
+      const rightPre = document.getElementById("rightInspectPre");
+
+      if (res.scenario_id === "content_type_parser_differential") {
+        document.getElementById("leftInspectTitle").textContent = "Auth Middleware Parse";
+        document.getElementById("rightInspectTitle").textContent = "Route Handler Parse & Outbound";
+        leftPre.textContent = JSON.stringify(res.middleware_parse, null, 2);
+        rightPre.textContent = JSON.stringify(
+          {
+            parser_differential: res.parser_differential,
+            handler_parse: res.handler_parse,
+            outbound_response: res.outbound_response || null,
+          },
+          null,
+          2
+        );
+      } else if (res.scenario_id === "mcp_oauth_discovery_ssrf") {
+        document.getElementById("leftInspectTitle").textContent = "MCP .well-known Discovery Metadata";
+        document.getElementById("rightInspectTitle").textContent = "IMDS / SSRF Target Response";
+        leftPre.textContent = JSON.stringify(res.discovery_metadata, null, 2);
+        rightPre.textContent = JSON.stringify(res.imds_response || { blocked: true, status: res.http_status }, null, 2);
+      } else if (res.scenario_id === "spend_log_query_escalation") {
+        document.getElementById("leftInspectTitle").textContent = "SQLite Spend Query Result";
+        document.getElementById("rightInspectTitle").textContent = "AST Guardrail Inspection";
+        leftPre.textContent = JSON.stringify(res.query_result, null, 2);
+        rightPre.textContent = JSON.stringify({ ast_summary: res.ast_summary, leaked: res.leaked_artifacts }, null, 2);
+      } else {
+        document.getElementById("leftInspectTitle").textContent = "Budget Impact Summary";
+        document.getElementById("rightInspectTitle").textContent = "Follow-Up Legitimate Request Probe";
+        leftPre.textContent = JSON.stringify(res.ledger.budget, null, 2);
+        rightPre.textContent = JSON.stringify(res.trace[res.trace.length - 1] || {}, null, 2);
+      }
+
+      document.getElementById("traceList").innerHTML = (res.trace || [])
+        .map(
+          (step) => `<div class="trace-step">
+            <span class="trace-stage">${escapeHtml(step.stage)}</span>
+            <span class="pill ${step.status.includes("EXPOSED") || step.status.includes("MUTATED") || step.status.includes("DENIAL") ? "danger" : step.status.includes("BLOCKED") || step.status.includes("SAFE") || step.status.includes("ALLOWED") ? "ok" : "warn"}">${escapeHtml(step.status)}</span>
+            <span>${escapeHtml(step.detail)}</span>
+          </div>`
+        )
+        .join("");
+
+      renderLedger(res.ledger);
+    }
+
+    async function runSimulation(controlsOverride = null) {
+      const payload = {
+        scenario_id: state.selectedScenarioId,
+        controls: controlsOverride !== null ? controlsOverride : Array.from(state.enabledControls),
+        overrides: collectOverrides(),
+      };
+      const resp = await fetch("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      return resp.json();
+    }
+
+    async function init() {
+      const resp = await fetch("/api/scenarios");
+      const data = await resp.json();
+      state.scenarios = data.scenarios;
+      state.controls = data.controls;
+      state.stubOrigin = data.stub_origin;
+      document.getElementById("stubOriginText").textContent = `Loopback stubs: ${state.stubOrigin}`;
+
+      document.getElementById("scenarioList").innerHTML = state.scenarios
+        .map(
+          (s) => `<button class="scenario-btn" data-id="${escapeHtml(s.id)}" type="button">
+            <div class="scenario-meta"><span>${escapeHtml(s.advisory)}</span><span>CVSS ${escapeHtml(s.cvss.split(" ")[0])}</span></div>
+            <div class="scenario-title">${escapeHtml(s.title)}</div>
+          </button>`
+        )
+        .join("");
+
+      document.querySelectorAll(".scenario-btn").forEach((btn) => {
+        btn.addEventListener("click", () => selectScenario(btn.dataset.id));
+      });
+
+      document.getElementById("controlsList").innerHTML = state.controls
+        .map(
+          (c) => `<label class="control-item">
+            <input type="checkbox" data-control-id="${escapeHtml(c.id)}" />
+            <div>
+              <strong>${escapeHtml(c.label)}</strong>
+              <small>${escapeHtml(c.advisory)} — ${escapeHtml(c.description)}</small>
+            </div>
+          </label>`
+        )
+        .join("");
+
+      document.querySelectorAll("[data-control-id]").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          if (cb.checked) state.enabledControls.add(cb.dataset.controlId);
+          else state.enabledControls.delete(cb.dataset.controlId);
+          renderPostureButtons();
+        });
+      });
+
+      document.getElementById("btnVuln").addEventListener("click", () => {
+        state.enabledControls.clear();
+        renderPostureButtons();
+      });
+
+      document.getElementById("btnHard").addEventListener("click", () => {
+        state.controls.forEach((c) => state.enabledControls.add(c.id));
+        renderPostureButtons();
+      });
+
+      document.getElementById("runBtn").addEventListener("click", async () => {
+        const res = await runSimulation();
+        renderSimulation(res);
+      });
+
+      document.getElementById("compareBtn").addEventListener("click", async () => {
+        const vuln = await runSimulation([]);
+        const hard = await runSimulation(state.controls.map((c) => c.id));
+        renderSimulation(hard, { vuln, hard });
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", async () => {
+        const r = await fetch("/api/reset", { method: "POST", body: "{}" });
+        const d = await r.json();
+        renderLedger(d.ledger);
+      });
+
+      renderLedger(data.ledger);
+      renderPostureButtons();
+      if (state.scenarios.length) {
+        selectScenario(state.scenarios[0].id);
+        const initialRes = await runSimulation([]);
+        renderSimulation(initialRes);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
