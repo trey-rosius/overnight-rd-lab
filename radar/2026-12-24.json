@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-24",
+  "generated_at": "2026-12-23T23:15:01Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.28,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "Agent Skill Supply-Chain Defense Lab: Blocking LeaderboardCoup SKILL.md Hooks & TOCTOU Drift",
+      "url": "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/",
+      "category": "cybersecurity",
+      "score": 9.28,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.5,
+        "leverage": 9.5,
+        "demoability": 9.0
+      },
+      "slug": "skills-sh-skillmd-supply-chain-lab",
+      "why_now": "Disclosed Dec 21-23, 2026 by JFrog (LeaderboardCoup), SafeDep, and Vercel, attackers flooded skills.sh with ~10,000 fake AI agent skills (3,778 on surge.sh, 6,247 across 488 GitHub -kit repos) using SKILL.md Action-Required install hooks, bundled node_modules base64/deflate runInThisContext loaders, and post-audit TOCTOU repo mutations within 2 hours of receiving Safe scanner badges.",
+      "vertical_slice_idea": "Build a safe, strictly offline Agent Skill Supply-Chain Gatekeeper & Break-and-Fix Sandbox (Python/Node + interactive web UI, MOCK_MODE=1) that inspects synthetic SKILL.md packages, reproduces how naive agent installers auto-run Action-Required hooks and get fooled by post-audit TOCTOU drift, and enforces static AST/entropy checks, zero-hook install policies, and SHA-256 manifest pinning."
+    },
+    {
+      "title": "PQC Readiness & CBOM Blind-Spot Auditor: Ground-Truth Verification for ML-KEM, ML-DSA & Hybrid TLS",
+      "url": "https://arxiv.org/abs/2612.35590",
+      "category": "pqc",
+      "score": 9.0,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.0,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "pqc-readiness-cbom-blindspot-lab",
+      "why_now": "Published Dec 21, 2026 (arXiv:2612.35590) with public Docker testbed code at github.com/ocatak/pqc-readiness-lab, the PQC Readiness Lab tested 8 readiness scanners and CycloneDX CBOM pipelines across 16-17 TLS/SSH/MQTT configurations—revealing that legacy distro tools (Nmap 7.95, sslscan 2.1.5), single-group probes (qprobe, pqaudit on CNSA 2.0 P-384+ML-KEM-1024), and ML-DSA certificates caused scanners and merged CBOMs to report 0 of 66 post-quantum algorithms across 112 assets.",
+      "vertical_slice_idea": "Build a safe, offline PQC Scanner & CBOM Blind-Spot Auditor (Python + interactive web UI, MOCK_MODE=1) modeled on ocatak/pqc-readiness-lab's 17 ground-truth server/client profiles (X25519MLKEM768, CNSA 2.0 SecP384r1MLKEM1024, pure ML-KEM, ML-DSA-65 certs, CDN edge-to-origin TLS 1.2 downgrade) that compares simulated legacy vs. PQC-aware scanner outputs against ground truth and emits a reconciled CycloneDX CBOM."
+    },
+    {
+      "title": "SPIRE: Self-Improving Agent Skills & Case-Memory Recovery Workbench",
+      "url": "https://arxiv.org/html/2612.37318",
+      "category": "ai_agents",
+      "score": 8.75,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.0,
+        "leverage": 8.5,
+        "demoability": 9.0
+      },
+      "slug": "spire-skill-recovery-credit-lab",
+      "why_now": "Published Dec 22-23, 2026 (arXiv:2612.37318) with CPU-only Python code requiring zero model API calls at github.com/win521424/SPIRE, SPIRE solves the outcome-only credit problem in skill-using agents: when an agent fails with a wrong skill and recovers via reflection, SPIRE jointly updates SKILL.md selection hints, stores compact recovery case cards, and assigns stage-separated credit.",
+      "vertical_slice_idea": "Build an interactive SPIRE Skill-Recovery & Credit Inspector (Python + NumPy + web UI, MOCK_MODE=1) wrapping SPIRE's CPU-only recovery engine over multi-task skill catalogs—visualizing initial failed attempts vs. reflective skill switches, live diffs to SKILL.md selection hints, retrieved case-memory cards, and stage-level advantage breakdowns."
+    }
+  ]
+}
