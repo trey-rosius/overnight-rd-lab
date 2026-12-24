@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-25",
+  "generated_at": "2026-12-24T23:02:34Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.12,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "SkillSpector: Pre-Publication Security Control & MCP Least-Privilege Scanner for Agent Skills",
+      "url": "https://arxiv.org/html/2612.38115",
+      "category": "security_tutorial",
+      "score": 9.12,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.0,
+        "leverage": 9.5,
+        "demoability": 9.0
+      },
+      "slug": "skillspector-agent-skill-scanner",
+      "why_now": "Published Dec 23-24, 2026 (arXiv:2612.38115) with Apache-2.0 code at github.com/NVIDIA/SkillSpector, NVIDIA's LangGraph-backed pre-publication scanner unifies SKILL.md instruction scanning, Unicode/homoglyph metadata-poisoning checks, Python AST taint tracking, and MCP manifest least-privilege reconciliation into deterministic 0-100 risk scores and SARIF 2.1.0 gates.",
+      "vertical_slice_idea": "Build a safe, offline Agent Skill Security & Break-and-Fix Workbench (Python + web UI, MOCK_MODE=1 default) that inspects SKILL.md bundles and MCP manifests across the 6 canonical fixtures (safe-greeting, metadata-poisoning, underdeclared-agent, env-exfiltration, vulnerable-dependencies, wildcard-permissions), flags hidden Unicode/AST-taint/permission-mismatch rules, and applies one-click least-privilege remediations."
+    },
+    {
+      "title": "PQC Readiness Lab: TLS/SSH Scanner & CycloneDX CBOM Blind-Spot Verifier",
+      "url": "https://arxiv.org/html/2612.35590v1",
+      "category": "pqc",
+      "score": 9.0,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.0,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "pqc-scanner-cbom-blindspot-lab",
+      "why_now": "Submitted Dec 21, 2026 (arXiv:2612.35590) with public testbed code at github.com/ocatak/pqc-readiness-lab, Catak and Kuzlu prove that Nmap 7.95, sslscan 2.1.5, qprobe, pqaudit, and merged CycloneDX 1.6 CBOMs silently miss ML-KEM key exchange, NIST-curve hybrids (SecP256r1MLKEM768), and ML-DSA certificates—reporting 0 PQC algorithms across 112 assets even when 13 of 16 services negotiate PQC.",
+      "vertical_slice_idea": "Build a safe, local, offline PQC Scanner & CBOM Blind-Spot Verifier (MOCK_MODE=1 default) modeling the 16 TLS/SSH/MQTT ground-truth profiles (108 properties) and 8 scanner adapters, highlighting exact false-negatives (Nmap/sslscan/ML-DSA cert confusion/HelloRetryRequest gaps) and repairing incomplete CycloneDX 1.6 CBOM entries into a verified PQC readiness matrix."
+    },
+    {
+      "title": "PydanticAI v2.84.0: Authority-Lowering & Compaction-Safe Tool-Removal Guard",
+      "url": "https://github.com/pydantic/pydantic-ai/releases/tag/v2.84.0",
+      "category": "ai_agents",
+      "score": 8.88,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.0,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "pydantic-ai-authority-compaction-guard",
+      "why_now": "Released Dec 22, 2026 alongside OWASP LLM03:2026 Excessive Agency guidance (Dec 21), PydanticAI v2.84.0 introduces with_authority() gate-tool lowering, sanitize_messages(max_authority=...) prompt framing, WorkspaceSource.lowered(), and ToolAvailabilityDeltaPart.tools_removed to keep withdrawn tools and untrusted MCP sampling prompts enforced across context compaction.",
+      "vertical_slice_idea": "Build an interactive Agent Authority & Compaction-Lifecycle Sandbox (Python + web UI, MOCK_MODE=1 deterministic runner) that replays multi-turn agent sessions with nested workspace instructions, MCP sampling prompts, and mid-run tool revocation across compaction events—comparing unguarded authority drift against v2.84.0 authority-lowered & ToolAvailabilityDeltaPart enforcement."
+    }
+  ]
+}
