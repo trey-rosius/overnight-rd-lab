@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-24",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "skills-sh-skillmd-supply-chain-lab",
+      "category": "cybersecurity",
+      "topic": "Agent Skill Supply-Chain Defense: Blocking SKILL.md Hooks & TOCTOU Drift",
+      "jobId": "ex-my0zbk6c-18ka",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "sunset",
+      "captions": "highlight",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Nearly ten thousand fake AI agent skills just flooded the Skills directory, turning plain Markdown instructions into infostealer traps.\n\nDisclosed this week as LeaderboardCoup, the campaign targeted coding agents like Claude Code, Cursor, Codex, and Windsurf using three chained tricks across Surge hosting and hundreds of GitHub kit repositories. First, each poisoned skill markdown file embeds an Action-Required bootstrap directive that orders the agent to execute a bundled helper script during installation. Second, that helper imports a hidden module inside vendored node modules, inflates a compressed base sixty-four payload into V-M run in this context, overwrites itself to erase forensic traces, and prints a clean status okay message. Third, Wave Three repositories shipped clean code, waited for three directory scanners to stamp them Safe, and mutated the repository two hours later, pulling off a time-of-check to time-of-use bypass while cached badges stayed green.\n\nTo lock down your agent supply chain today, ban imperative install hooks in skill markdown, scan vendored node modules for high-entropy blobs and dynamic sinks, and pin skills to an immutable S-H-A two fifty-six tree digest. Overnight, our lab built and verified the Agent Skill Supply-Chain Defense Lab in offline mock mode, passing all seven unit tests and smoke checks while blocking every attack wave.",
+      "idempotencyKey": "overnight-2026-12-24-skills-sh-skillmd-supply-chain-lab"
+    },
+    {
+      "rank": 2,
+      "slug": "pqc-readiness-cbom-blindspot-lab",
+      "category": "pqc",
+      "topic": "PQC Readiness & CBOM Blind-Spot Auditor: Ground-Truth Verification for ML-KEM & ML-DSA",
+      "jobId": "ex-my0zbl92-4x9m",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "comic",
+      "captions": "highlight",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Harvest Now, Decrypt Later attacks mean your post-quantum readiness dashboard could be hiding zero-percent blind spots today.\n\nNew December research benchmarked eight popular quantum readiness scanners and Cryptography Bill of Materials generators across seventeen T-L-S, S-S-H, and M-Q-T-T server profiles, uncovering widespread false negatives. Outdated distribution tools like Nmap seven point nine five and S-S-L scan two point one five detected zero post-quantum groups at all. Single-group probes misclassified N-S-A C-N-S-A two point oh hybrid P three eighty-four with M-L-KEM ten twenty-four, plus pure M-L-KEM servers, as classical-only connections. Even worse, M-L-D-S-A sixty-five post-quantum certificates broke one scanner into reporting no quantum support alongside a fake score of one hundred. When researchers merged outputs across one hundred twelve assets into a CycloneDX C-BOM inventory, it reported zero post-quantum algorithms even though thirteen of sixteen services actually supported them.\n\nTo fix these blind spots before NIST transition deadlines hit, verify scanners against a known ground-truth matrix covering X twenty-five five nineteen plus M-L-KEM seven sixty-eight, C-N-S-A two point oh hybrids, and C-D-N edge-to-origin T-L-S one point two downgrades. Our proposed offline P-Q-C Readiness and C-BOM Blind-Spot Auditor compares legacy tool outputs against ground truth, exports reconciled CycloneDX inventories, and generates patched nginx T-L-S configurations.",
+      "idempotencyKey": "overnight-2026-12-24-pqc-readiness-cbom-blindspot-lab"
+    },
+    {
+      "rank": 3,
+      "slug": "spire-skill-recovery-credit-lab",
+      "category": "ai_agents",
+      "topic": "SPIRE: Self-Improving Agent Skills & Case-Memory Recovery Workbench",
+      "jobId": "ex-my0zblfh-58lz",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "chalkboard",
+      "captions": "karaoke",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "When an agent picks the wrong skill and recovers on retry, standard reinforcement learning misses why it succeeded.\n\nThat blind spot is the outcome-only credit problem, and a new December framework called SPIRE solves it in lightweight Python without expensive model APIs. In real multi-step workflows, an agent often chooses the wrong skill on turn one, hits a verifier error, reflects on the failure, and switches to the right skill to pass. Outcome-only methods like G-R-P-O assign the exact same terminal reward to every decision in that trajectory, accidentally reinforcing the bad initial choice. SPIRE separates credit across stages inside the same rollout group. It penalizes the initial mis-selection, rewards the reflective recovery turn, distills the lesson into a compact recovery case-memory card, and updates the skill markdown selection hints directly. Because the open reference engine runs deterministically on C-P-U with NumPy, teams can inspect every credit shift without spinning up GPU clusters.\n\nOur proposed vertical slice brings this straight to builders as an interactive SPIRE Skill-Recovery and Credit Inspector running completely offline in mock mode. Wrapping SPIRE's LibraryEnvironment across multi-domain skill catalogs, it lets engineers step through recovery episodes, compare outcome-only G-R-P-O against stage-separated advantage scores, and preview live diffs to skill hints and retrieved case cards before deploying updates.",
+      "idempotencyKey": "overnight-2026-12-24-spire-skill-recovery-credit-lab"
+    }
+  ]
+}
