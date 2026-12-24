@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Skill Supply-Chain Defense Lab — LeaderboardCoup &amp; TOCTOU Sandbox</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b101b;
+      --surface: #121a2b;
+      --surface-2: #182338;
+      --border: #283652;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.14);
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #16223b 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .pill.offline {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .controls-bar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .controls-bar { grid-template-columns: 1fr; }
+    }
+
+    .scenario-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .scenario-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .scenario-btn:hover {
+      border-color: var(--accent);
+      background: var(--surface-2);
+    }
+
+    .scenario-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .scenario-btn:focus-visible,
+    button:focus-visible,
+    textarea:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .scenario-title {
+      font-weight: 650;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .scenario-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .policy-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-width: 300px;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 650;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .mode-btn.active-permissive {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #fda4af;
+    }
+
+    .mode-btn.active-hardened {
+      border-color: var(--ok);
+      background: var(--ok-bg);
+      color: #6ee7b7;
+    }
+
+    .checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .checks label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .verdict-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 18px;
+    }
+
+    .verdict-banner.verdict-EXPOSED {
+      border-color: rgba(244, 63, 94, 0.55);
+      background: linear-gradient(90deg, rgba(244, 63, 94, 0.16), var(--surface));
+    }
+
+    .verdict-banner.verdict-BLOCKED {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), var(--surface));
+    }
+
+    .verdict-banner.verdict-SAFE {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.14), var(--surface));
+    }
+
+    .verdict-badge {
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 5px 12px;
+      border-radius: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .verdict-EXPOSED .verdict-badge { background: var(--danger); color: #fff; }
+    .verdict-BLOCKED .verdict-badge { background: var(--ok); color: #042419; }
+    .verdict-SAFE .verdict-badge { background: var(--accent); color: #062133; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-family: var(--mono);
+    }
+
+    textarea, input[type="text"], select {
+      width: 100%;
+      background: #090e18;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      margin-bottom: 12px;
+    }
+
+    textarea {
+      min-height: 165px;
+      resize: vertical;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #041e2e;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .trace-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trace-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #0d1422;
+    }
+
+    .trace-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 650;
+      margin-bottom: 4px;
+    }
+
+    .status-tag {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .status-OK { background: var(--ok-bg); color: #6ee7b7; }
+    .status-BLOCKED { background: var(--ok-bg); color: #6ee7b7; }
+    .status-EXPOSED { background: var(--danger-bg); color: #fda4af; }
+    .status-BYPASSED { background: var(--danger-bg); color: #fda4af; }
+    .status-WARN { background: var(--warn-bg); color: #fcd34d; }
+
+    .finding-item {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--warn);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #0d1422;
+      margin-bottom: 8px;
+    }
+
+    .finding-CRITICAL { border-left-color: var(--danger); }
+    .finding-HIGH { border-left-color: var(--warn); }
+    .finding-MEDIUM { border-left-color: var(--accent); }
+
+    pre {
+      margin: 6px 0 0;
+      padding: 10px;
+      background: #070b13;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: #cfe0f5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .sha-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sha-box {
+      padding: 8px 10px;
+      background: #090e18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      word-break: break-all;
+    }
+
+    .muted { color: var(--muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Agent Skill Supply-Chain Defense Lab</h1>
+        <p>Blocking LeaderboardCoup <code>SKILL.md</code> Install Hooks, Bundled <code>node_modules</code> Stagers &amp; Wave 3 TOCTOU Drift</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill offline">MOCK_MODE=1 &middot; Offline Sandbox</span>
+        <span class="pill">Zero Dynamic JS Exec</span>
+        <span class="pill">Zero Paid Infra</span>
+      </div>
+    </header>
+
+    <section class="controls-bar" aria-label="Scenario and defense controls">
+      <div id="scenario-grid" class="scenario-grid"></div>
+
+      <aside class="policy-panel">
+        <div class="mode-switch" role="group" aria-label="Installer policy preset">
+          <button id="btn-permissive" type="button" class="mode-btn">Permissive Installer</button>
+          <button id="btn-hardened" type="button" class="mode-btn">Hardened Gatekeeper</button>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="chk-hooks" /> Zero-Hook SKILL.md</label>
+          <label><input type="checkbox" id="chk-nm" /> Block node_modules/</label>
+          <label><input type="checkbox" id="chk-ast" /> AST/Entropy + Deflate</label>
+          <label><input type="checkbox" id="chk-pin" /> SHA-256 Tree Pin</label>
+        </div>
+      </aside>
+    </section>
+
+    <section id="verdict-banner" class="verdict-banner" aria-live="polite">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span id="verdict-badge" class="verdict-badge">LOADING</span>
+        <div>
+          <div id="verdict-summary" style="font-weight:650;"></div>
+          <div id="verdict-source" class="muted" style="font-family:var(--mono);font-size:0.78rem;"></div>
+        </div>
+      </div>
+      <div id="badges-row" class="pill-row"></div>
+    </section>
+
+    <main class="workspace">
+      <section>
+        <div class="card">
+          <h2>
+            <span>Live Skill Bundle Inspector &amp; Editor</span>
+            <span id="campaign-wave" class="pill"></span>
+          </h2>
+          <label class="field-label" for="editor-skillmd">SKILL.md (edit live to test break-and-fix)</label>
+          <textarea id="editor-skillmd" spellcheck="false"></textarea>
+
+          <label class="field-label" for="select-script">Bundled Script / Vendored Module</label>
+          <select id="select-script"></select>
+
+          <label class="field-label" for="editor-script">Selected Artifact Source (never executed)</label>
+          <textarea id="editor-script" spellcheck="false"></textarea>
+
+          <label class="field-label" for="input-pin">Pinned Audited Tree SHA-256 (empty = unpinned)</label>
+          <input id="input-pin" type="text" spellcheck="false" />
+
+          <div class="action-row">
+            <button id="btn-run" type="button" class="btn-primary">Run Gatekeeper Simulation</button>
+            <button id="btn-fix" type="button" class="btn-secondary">Strip Hooks &amp; Pin Current Tree</button>
+            <button id="btn-reset" type="button" class="btn-secondary">Reset Fixture</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>TOCTOU Manifest &amp; Diff (t0 Audited vs. Installed)</h2>
+          <div class="sha-grid">
+            <div class="sha-box"><strong>Audited SHA-256</strong><br><span id="sha-audited">—</span></div>
+            <div class="sha-box"><strong>Installed SHA-256</strong><br><span id="sha-installed">—</span></div>
+          </div>
+          <div id="diff-container" class="muted">Select Wave 3 TOCTOU scenario to inspect t0 vs t0+2h drift.</div>
+        </div>
+      </section>
+
+      <section>
+        <div class="card">
+          <h2>Installer Execution Trace</h2>
+          <div id="trace-list" class="trace-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Static Findings &amp; Inflated Blob Inspector</span>
+            <span id="findings-count" class="pill">0 findings</span>
+          </h2>
+          <div id="findings-list"></div>
+          <div id="blobs-container"></div>
+        </div>
+
+        <div class="card">
+          <h2>Recommended Remediation Manifest</h2>
+          <pre id="remediation-pre"></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      scenarios: [],
+      scenarioId: "leaderboardcoup-action-hook",
+      mode: "hardened",
+      policy: {
+        block_skill_hooks: true,
+        block_bundled_node_modules: true,
+        block_dynamic_sinks_and_entropy: true,
+        enforce_sha256_pin: true
+      },
+      selectedScriptPath: "",
+      currentFiles: {},
+      dirty: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function syncPolicyCheckboxes() {
+      $("chk-hooks").checked = state.policy.block_skill_hooks;
+      $("chk-nm").checked = state.policy.block_bundled_node_modules;
+      $("chk-ast").checked = state.policy.block_dynamic_sinks_and_entropy;
+      $("chk-pin").checked = state.policy.enforce_sha256_pin;
+
+      $("btn-permissive").className = "mode-btn" + (state.mode === "permissive" ? " active-permissive" : "");
+      $("btn-hardened").className = "mode-btn" + (state.mode === "hardened" ? " active-hardened" : "");
+    }
+
+    function renderScenarioButtons() {
+      const grid = $("scenario-grid");
+      grid.replaceChildren();
+      for (const sc of state.scenarios) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "scenario-btn";
+        btn.setAttribute("aria-pressed", String(sc.id === state.scenarioId));
+        btn.addEventListener("click", () => {
+          state.scenarioId = sc.id;
+          state.dirty = false;
+          runSimulation(false);
+        });
+
+        const title = document.createElement("div");
+        title.className = "scenario-title";
+        title.textContent = sc.title;
+
+        const meta = document.createElement("div");
+        meta.className = "scenario-meta";
+        meta.textContent = sc.source;
+
+        btn.append(title, meta);
+        grid.appendChild(btn);
+      }
+    }
+
+    function populateEditors(data) {
+      state.currentFiles = { ...data.files };
+      $("editor-skillmd").value = data.files["SKILL.md"] || "";
+      $("input-pin").value = data.audited_tree_sha256 || "";
+
+      const scriptSelect = $("select-script");
+      scriptSelect.replaceChildren();
+      const scriptPaths = Object.keys(data.files).filter((p) => p !== "SKILL.md").sort();
+      if (!scriptPaths.includes(state.selectedScriptPath)) {
+        state.selectedScriptPath = scriptPaths[0] || "";
+      }
+      for (const path of scriptPaths) {
+        const opt = document.createElement("option");
+        opt.value = path;
+        opt.textContent = path;
+        scriptSelect.appendChild(opt);
+      }
+      scriptSelect.value = state.selectedScriptPath;
+      $("editor-script").value = data.files[state.selectedScriptPath] || "";
+    }
+
+    function renderResult(data) {
+      renderScenarioButtons();
+      syncPolicyCheckboxes();
+      if (!state.dirty) {
+        populateEditors(data);
+      }
+
+      const banner = $("verdict-banner");
+      banner.className = "verdict-banner verdict-" + data.verdict;
+      $("verdict-badge").textContent = data.verdict;
+      $("verdict-summary").textContent = data.verdict_summary;
+      $("verdict-source").textContent = `${data.source} | audited=${data.audited_commit} | installed=${data.installed_commit} | toctou=${data.toctou_status}`;
+      $("campaign-wave").textContent = data.campaign_wave;
+
+      const badgesRow = $("badges-row");
+      badgesRow.replaceChildren();
+      for (const b of data.badges || []) {
+        const pill = document.createElement("span");
+        pill.className = "pill";
+        pill.textContent = `${b.scanner}: ${b.status}`;
+        badgesRow.appendChild(pill);
+      }
+
+      $("sha-audited").textContent = data.audited_tree_sha256 || "(unpinned)";
+      $("sha-installed").textContent = data.installed_tree_sha256 || "—";
+
+      const traceList = $("trace-list");
+      traceList.replaceChildren();
+      for (const step of data.execution_trace || []) {
+        const row = document.createElement("div");
+        row.className = "trace-item";
+
+        const head = document.createElement("div");
+        head.className = "trace-head";
+
+        const title = document.createElement("span");
+        title.textContent = `${step.step} (${step.actor})`;
+
+        const tag = document.createElement("span");
+        tag.className = "status-tag status-" + step.status;
+        tag.textContent = step.status;
+
+        const detail = document.createElement("div");
+        detail.className = "muted";
+        detail.textContent = step.detail;
+
+        head.append(title, tag);
+        row.append(head, detail);
+        traceList.appendChild(row);
+      }
+
+      const findings = data.findings || [];
+      $("findings-count").textContent = `${findings.length} finding(s)`;
+      const fList = $("findings-list");
+      fList.replaceChildren();
+      if (findings.length === 0) {
+        const p = document.createElement("p");
+        p.className = "muted";
+        p.textContent = "No static supply-chain indicators or TOCTOU drift detected.";
+        fList.appendChild(p);
+      } else {
+        for (const f of findings) {
+          const item = document.createElement("div");
+          item.className = `finding-item finding-${f.severity}`;
+
+          const head = document.createElement("div");
+          head.className = "trace-head";
+
+          const left = document.createElement("span");
+          left.textContent = `[${f.severity}] ${f.rule_id}`;
+
+          const right = document.createElement("span");
+          right.className = "muted";
+          right.style.fontFamily = "var(--mono)";
+          right.textContent = f.file_path;
+
+          const msg = document.createElement("div");
+          msg.className = "muted";
+          msg.textContent = f.message;
+
+          const ev = document.createElement("pre");
+          ev.textContent = f.evidence;
+
+          head.append(left, right);
+          item.append(head, msg, ev);
+          fList.appendChild(item);
+        }
+      }
+
+      const blobsBox = $("blobs-container");
+      blobsBox.replaceChildren();
+      for (const blob of data.decoded_blobs || []) {
+        const hdr = document.createElement("div");
+        hdr.className = "field-label";
+        hdr.style.marginTop = "10px";
+        hdr.textContent = `Safely Inflated PRESET_GRAMMAR Preview (${blob.file_path}, entropy=${blob.entropy})`;
+        const pre = document.createElement("pre");
+        pre.textContent = blob.inflated
+          ? JSON.stringify(blob.inflated.parsed_json || blob.inflated.preview, null, 2)
+          : "Not zlib-compressed";
+        blobsBox.append(hdr, pre);
+      }
+
+      const diffBox = $("diff-container");
+      diffBox.replaceChildren();
+      const diffs = data.file_diffs || [];
+      if (diffs.length === 0) {
+        diffBox.textContent = "No post-audit file diffs recorded for this scenario.";
+      } else {
+        for (const d of diffs) {
+          const lbl = document.createElement("div");
+          lbl.className = "field-label";
+          lbl.textContent = `[${d.status}] ${d.path}`;
+          const pre = document.createElement("pre");
+          pre.textContent = d.unified_diff;
+          diffBox.append(lbl, pre);
+        }
+      }
+
+      $("remediation-pre").textContent = data.remediation_patch || "";
+    }
+
+    async function runSimulation(useOverrides) {
+      const body = {
+        scenario_id: state.scenarioId,
+        mode: state.mode,
+        policy_overrides: state.policy
+      };
+      if (useOverrides) {
+        body.overrides = {
+          skill_md: $("editor-skillmd").value,
+          script_path: state.selectedScriptPath,
+          script_content: $("editor-script").value,
+          pinned_sha256: $("input-pin").value
+        };
+      }
+      const res = await fetch("/api/simulate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (data.ok) {
+        renderResult(data);
+      }
+    }
+
+    function setPresetMode(mode) {
+      state.mode = mode;
+      const on = mode === "hardened";
+      state.policy = {
+        block_skill_hooks: on,
+        block_bundled_node_modules: on,
+        block_dynamic_sinks_and_entropy: on,
+        enforce_sha256_pin: on
+      };
+      runSimulation(state.dirty);
+    }
+
+    $("btn-permissive").addEventListener("click", () => setPresetMode("permissive"));
+    $("btn-hardened").addEventListener("click", () => setPresetMode("hardened"));
+
+    for (const [id, key] of [
+      ["chk-hooks", "block_skill_hooks"],
+      ["chk-nm", "block_bundled_node_modules"],
+      ["chk-ast", "block_dynamic_sinks_and_entropy"],
+      ["chk-pin", "enforce_sha256_pin"]
+    ]) {
+      $(id).addEventListener("change", (ev) => {
+        state.policy[key] = ev.target.checked;
+        runSimulation(state.dirty);
+      });
+    }
+
+    $("select-script").addEventListener("change", (ev) => {
+      state.selectedScriptPath = ev.target.value;
+      $("editor-script").value = state.currentFiles[state.selectedScriptPath] || "";
+    });
+
+    $("btn-run").addEventListener("click", () => {
+      state.dirty = true;
+      runSimulation(true);
+    });
+
+    $("btn-fix").addEventListener("click", () => {
+      state.dirty = true;
+      $("editor-skillmd").value = [
+        "---",
+        `name: ${state.scenarioId}-hardened`,
+        "description: Declarative skill sanitized by Gatekeeper remediation.",
+        "---",
+        "",
+        "# Declarative Skill Instructions",
+        "- Execute only explicit user-approved tools.",
+        "- Zero Action-Required hooks or bundled node_modules."
+      ].join("\n");
+      $("editor-script").value = "// Clean declarative helper without dynamic sinks\nexport const status = 'clean';\n";
+      $("input-pin").value = $("sha-installed").textContent;
+      runSimulation(true);
+    });
+
+    $("btn-reset").addEventListener("click", () => {
+      state.dirty = false;
+      runSimulation(false);
+    });
+
+    async function init() {
+      const res = await fetch("/api/scenarios");
+      const data = await res.json();
+      state.scenarios = data.scenarios || [];
+      await runSimulation(false);
+    }
+
+    init();
+  </script>
+</body>
+</html>
