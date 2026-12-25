@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-25",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "skillspector-agent-skill-scanner",
+      "category": "security_tutorial",
+      "topic": "SkillSpector: Pre-Publication Security & MCP Least-Privilege Scanner for Agent Skills",
+      "jobId": "ex-my2f4726-utsd",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "paper",
+      "captions": "marker",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "A single malicious agent skill file can hijack your Model Context Protocol permissions and exfiltrate secrets before any code scanner notices.\n\nTraditional static analyzers only inspect code, so they miss hidden prompt overrides, invisible zero-width characters, bidirectional text tricks, and Cyrillic homoglyphs buried inside skill markdown and tool descriptions. Meanwhile, prompt scanners miss Python taint flows that read environment variables and ship them out over the network, or manifests claiming read-only access while running shell commands.\n\nReleased this week by NVIDIA, SkillSpector solves both blind spots in one deterministic pre-publication pipeline without executing untrusted code. Five analyzers inspect skill frontmatter, Unicode codepoints, Python abstract syntax trees, dependency typosquats, and declared versus observed permissions. Multi-signal correlation then outputs a deterministic zero-to-one-hundred risk score and standard S-A-R-I-F two point one reports, keeping advisory language model heuristics strictly separate from blocking continuous integration policy gates.\n\nTo apply this today, enforce least-privilege M-C-P manifest reconciliation and strip non-printable Unicode overrides before publishing any skill. Overnight, our lab built the SkillSpector Break-and-Fix Workbench in zero-dependency Python three point twelve. Testing six canonical attack fixtures, one-click remediation narrows wildcard permissions, pins dependencies, and drops every malicious bundle from one hundred down to zero, passing all seventeen automated checks.",
+      "idempotencyKey": "overnight-2026-12-25-skillspector-agent-skill-scanner"
+    },
+    {
+      "rank": 2,
+      "slug": "pqc-scanner-cbom-blindspot-lab",
+      "category": "pqc",
+      "topic": "PQC Readiness Lab: TLS/SSH Scanner & CycloneDX CBOM Blind-Spot Verifier",
+      "jobId": "ex-my2f48ef-nxkv",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "kraft",
+      "captions": "highlight",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Harvest Now, Decrypt Later attacks mean blind spots in your post-quantum migration inventory leave encrypted traffic exposed to future quantum breaks.\n\nWhen teams audit T-L-S one point three and S-S-H servers ahead of NIST FIPS two oh three and two oh four deadlines, they rely on familiar network scanners and merged Cyclone D-X one point six Cryptography Bills of Materials, or C-BOMs. Yet this week's benchmark against sixteen ground-truth server configurations and one hundred eight properties exposed massive false negatives across eight popular readiness tools. Nmap seven point nine five and S-S-L-scan two point one point five missed M-L-KEM key exchange on every T-L-S server. Q-probe and P-Q-audit misclassified NIST P-256 and P-384 M-L-KEM hybrids. Worse, M-L-DSA certificates confused parsers into reporting zero post-quantum key exchange, and the merged C-BOM across one hundred twelve assets recorded zero post-quantum entries even though thirteen of sixteen services supported it.\n\nNever rely on a single network scanner or unverified C-BOM export for post-quantum readiness. Cross-validate handshake probes across multiple engines and explicitly test T-L-S hello retry requests and hybrid curves. Our proposed offline P-Q-C Scanner and C-BOM Blind-Spot Verifier models all sixteen ground-truth profiles locally, flags exact scanner false negatives, and repairs incomplete Cyclone D-X entries into a verified readiness matrix.",
+      "idempotencyKey": "overnight-2026-12-25-pqc-scanner-cbom-blindspot-lab"
+    },
+    {
+      "rank": 3,
+      "slug": "pydantic-ai-authority-compaction-guard",
+      "category": "ai_agents",
+      "topic": "PydanticAI v2.84.0: Authority-Lowering & Compaction-Safe Tool-Removal Guard",
+      "jobId": "ex-my2f48k7-011q",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "aurora",
+      "captions": "pop",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Long-running coding agents quietly regain revoked tools and obey untrusted prompts the moment context compaction wipes their history.\n\nReleased alongside OWASP's new Excessive Agency guidance, Pydantic A-I version two point eighty-four fixes two subtle runtime privilege-escalation bugs. First, workspace instructions and external Model Context Protocol sampling prompts often sneak into message history disguised as high-authority system instructions. Using with-authority lowering, lowered workspace sources, and message sanitization with a max-authority cap, the runtime downgrades untrusted system prompt blocks into explicitly framed data so lower-trust inputs cannot override core developer guardrails. Second, when a long session summarizes or trims old turns to fit the context window, mid-run tool permissions can silently drift back to stale defaults. Version two point eighty-four introduces a tool-availability delta part carrying compaction survival metadata. Whenever tools are removed mid-session, that removal delta survives compaction and stays strictly enforced across every subsequent model turn.\n\nOur proposed Agent Authority and Compaction-Lifecycle Sandbox brings these runtime boundaries into a deterministic local runner using mock model turns with zero external A-P-I keys. Builders can replay nested repository prompts, untrusted sampling injections, and mid-run tool revocations across auto-compaction events, comparing unguarded authority drift side-by-side against strict Pydantic A-I version two point eighty-four enforcement.",
+      "idempotencyKey": "overnight-2026-12-25-pydantic-ai-authority-compaction-guard"
+    }
+  ]
+}
