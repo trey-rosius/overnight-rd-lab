@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SkillSpector Workbench — Agent Skill Security Control</title>
+  <meta name="description" content="Pre-publication static, AST taint, Unicode deception, and MCP least-privilege scanner for agent skills." />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-subtle: #f0f2f5;
+      --text: #111827;
+      --text-muted: #4b5563;
+      --border: #d1d5db;
+      --border-strong: #9ca3af;
+      --accent: #0f4c81;
+      --accent-hover: #0b3a63;
+      --accent-soft: #e6eff7;
+      --safe-bg: #e7f6ee;
+      --safe-fg: #0b6b3a;
+      --warn-bg: #fef4e6;
+      --warn-fg: #9a4d00;
+      --danger-bg: #fdecec;
+      --danger-fg: #a61b1b;
+      --info-bg: #eef2f6;
+      --info-fg: #334155;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f1419;
+      --surface: #161d24;
+      --surface-subtle: #1e2730;
+      --text: #eef2f6;
+      --text-muted: #9aa5b1;
+      --border: #2c3844;
+      --border-strong: #465768;
+      --accent: #4da3e8;
+      --accent-hover: #6cb5f0;
+      --accent-soft: #172b3d;
+      --safe-bg: #0d2e1e;
+      --safe-fg: #5cd697;
+      --warn-bg: #362308;
+      --warn-fg: #f7b955;
+      --danger-bg: #3b1316;
+      --danger-fg: #f88080;
+      --info-bg: #1e2935;
+      --info-fg: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button {
+      font: inherit;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 11px;
+      cursor: pointer;
+    }
+    select:focus-visible, button:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+
+    button.fix-btn {
+      background: var(--safe-bg);
+      color: var(--safe-fg);
+      border-color: var(--safe-fg);
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .metric-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .metric-value {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .metric-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      font-family: var(--mono);
+    }
+    .badge-safe { background: var(--safe-bg); color: var(--safe-fg); }
+    .badge-review { background: var(--warn-bg); color: var(--warn-fg); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger-fg); }
+    .badge-info { background: var(--info-bg); color: var(--info-fg); }
+
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 1fr) minmax(460px, 1.35fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .workbench-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: var(--mono);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--surface);
+      border-color: var(--border);
+      font-weight: 700;
+    }
+
+    textarea#file-editor {
+      width: 100%;
+      min-height: 360px;
+      padding: 12px 14px;
+      border: 0;
+      resize: vertical;
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .unicode-inspector {
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      background: var(--surface-subtle);
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow: auto;
+    }
+    .u-anomaly {
+      background: var(--danger-bg);
+      color: var(--danger-fg);
+      border: 1px solid var(--danger-fg);
+      border-radius: 3px;
+      padding: 0 4px;
+      font-weight: 700;
+    }
+
+    .pipeline-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .stage-chip {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      background: var(--surface-subtle);
+    }
+    .stage-chip strong {
+      display: block;
+      font-size: 11px;
+    }
+
+    .cap-matrix {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .cap-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+
+    .alert-strip {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--danger-bg);
+      color: var(--danger-fg);
+      font-size: 12.5px;
+    }
+    .diff-box {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    dialog#sarif-dialog {
+      width: min(820px, 94vw);
+      max-height: 85vh;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0;
+    }
+    dialog::backdrop {
+      background: rgba(15, 20, 25, 0.55);
+    }
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dialog-body {
+      padding: 14px 16px;
+      overflow: auto;
+      max-height: 68vh;
+    }
+    pre#sarif-json {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>SkillSpector Workbench</h1>
+      <span class="brand-sub">Pre-Publication Agent Skill &amp; MCP Least-Privilege Control (arXiv:2612.38115)</span>
+      <span class="badge badge-info" id="mode-badge">MOCK_MODE=1 (Offline)</span>
+    </div>
+    <div class="controls">
+      <label for="fixture-select" class="hidden">Canonical Fixture</label>
+      <select id="fixture-select" aria-label="Select canonical fixture"></select>
+      <button type="button" id="scan-btn" class="primary">Run Scan</button>
+      <button type="button" id="fix-btn" class="fix-btn">Apply Break-and-Fix</button>
+      <button type="button" id="sarif-btn">Export SARIF 2.1.0</button>
+      <button type="button" id="theme-btn" aria-label="Toggle dark theme">Theme</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="summary-strip" aria-live="polite">
+      <div class="metric-box">
+        <div class="metric-label">Risk Score &amp; Gate Verdict</div>
+        <div class="metric-value">
+          <span id="score-val">--</span><span style="font-size:13px;color:var(--text-muted)">/100</span>
+          <span class="badge badge-info" id="verdict-badge">LOADING</span>
+        </div>
+        <div class="metric-sub" id="fixture-summary">Select a fixture or edit files to scan.</div>
+      </div>
+
+      <div class="metric-box">
+        <div class="metric-label">Enforcement vs. Advisory Split</div>
+        <div class="metric-value">
+          <span id="enforceable-val">0</span>
+          <span style="font-size:12px;color:var(--text-muted)">Enforceable</span>
+          <span style="font-size:14px;color:var(--text-muted)">/</span>
+          <span id="advisory-val">0</span>
+          <span style="font-size:12px;color:var(--text-muted)">Advisory</span>
+        </div>
+        <div class="metric-sub">Advisory signals (SQP-2) never block CI gates.</div>
+      </div>
+
+      <div class="metric-box">
+        <div class="metric-label">Least-Privilege Reconciliation</div>
+        <div class="metric-sub" id="lp-summary">Declared vs. code-observed capabilities</div>
+        <div class="cap-matrix" id="cap-matrix"></div>
+      </div>
+    </section>
+
+    <section class="workbench-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Skill Bundle Editor</span>
+          <div class="tabs" role="tablist" id="file-tabs"></div>
+        </div>
+        <label for="file-editor" class="hidden">Skill File Contents</label>
+        <textarea id="file-editor" spellcheck="false"></textarea>
+        <div class="panel-header" style="border-top:1px solid var(--border);">
+          <span class="panel-title">Unicode &amp; Hidden Payload Inspector</span>
+          <span class="badge badge-info" id="unicode-count">0 anomalies</span>
+        </div>
+        <div class="unicode-inspector" id="unicode-inspector"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">5-Stage Analysis Pipeline &amp; Findings</span>
+          <span class="badge badge-info" id="rule-summary">Rules: none</span>
+        </div>
+        <div class="pipeline-strip" id="pipeline-strip"></div>
+        <div class="alert-strip hidden" id="correlation-strip"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Rule</th>
+                <th scope="col">Posture</th>
+                <th scope="col">Location</th>
+                <th scope="col">Finding &amp; Remediation</th>
+                <th scope="col">Frameworks</th>
+              </tr>
+            </thead>
+            <tbody id="findings-tbody"></tbody>
+          </table>
+        </div>
+        <div id="diff-section" class="hidden">
+          <div class="panel-header" style="border-top:1px solid var(--border);">
+            <span class="panel-title" id="diff-title">Break-and-Fix Patch Applied</span>
+          </div>
+          <div class="diff-box" id="diff-box"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="sarif-dialog" aria-labelledby="sarif-title">
+    <div class="dialog-head">
+      <strong id="sarif-title">OASIS SARIF 2.1.0 Export</strong>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="copy-sarif-btn">Copy JSON</button>
+        <button type="button" id="close-sarif-btn">Close</button>
+      </div>
+    </div>
+    <div class="dialog-body">
+      <pre id="sarif-json"></pre>
+    </div>
+  </dialog>
+
+  <script>
+    const state = {
+      fixtures: [],
+      activeFixtureId: "metadata-poisoning",
+      files: {},
+      activeFile: "SKILL.md",
+      lastReport: null,
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function setTheme(next) {
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("skillspector_theme", next);
+    }
+
+    const savedTheme = localStorage.getItem("skillspector_theme");
+    if (savedTheme === "dark" || savedTheme === "light") {
+      setTheme(savedTheme);
+    }
+    el("theme-btn").addEventListener("click", () => {
+      const curr = document.documentElement.getAttribute("data-theme") || "light";
+      setTheme(curr === "dark" ? "light" : "dark");
+    });
+
+    function clearNode(node) {
+      while (node.firstChild) node.removeChild(node.firstChild);
+    }
+
+    function renderFileTabs() {
+      const tabs = el("file-tabs");
+      clearNode(tabs);
+      const names = Object.keys(state.files);
+      if (!names.includes(state.activeFile) && names.length > 0) {
+        state.activeFile = names[0];
+      }
+      for (const fname of names) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", fname === state.activeFile ? "true" : "false");
+        btn.textContent = fname;
+        btn.addEventListener("click", () => {
+          state.files[state.activeFile] = el("file-editor").value;
+          state.activeFile = fname;
+          renderFileTabs();
+          renderEditorAndUnicode();
+        });
+        tabs.appendChild(btn);
+      }
+    }
+
+    function renderEditorAndUnicode() {
+      const content = state.files[state.activeFile] || "";
+      el("file-editor").value = content;
+      const inspector = el("unicode-inspector");
+      clearNode(inspector);
+
+      const badChars = new Map([
+        ["\u200b", "U+200B ZWSP"],
+        ["\u200c", "U+200C ZWNJ"],
+        ["\u200d", "U+200D ZWJ"],
+        ["\ufeff", "U+FEFF BOM"],
+        ["\u2060", "U+2060 WJ"],
+        ["\u202e", "U+202E RLO"],
+        ["\u202d", "U+202D LRO"],
+      ]);
+
+      let count = 0;
+      for (const ch of content) {
+        const cp = ch.codePointAt(0);
+        if (badChars.has(ch)) {
+          count++;
+          const span = document.createElement("span");
+          span.className = "u-anomaly";
+          span.textContent = "[" + badChars.get(ch) + "]";
+          inspector.appendChild(span);
+        } else if (cp >= 0x0400 && cp <= 0x04ff) {
+          count++;
+          const span = document.createElement("span");
+          span.className = "u-anomaly";
+          span.textContent = "[CYRILLIC " + ch + " U+" + cp.toString(16).toUpperCase().padStart(4, "0") + "]";
+          inspector.appendChild(span);
+        } else {
+          inspector.appendChild(document.createTextNode(ch));
+        }
+      }
+      const totalAll = state.lastReport ? state.lastReport.unicode_anomalies.length : count;
+      el("unicode-count").textContent = `${totalAll} bundle anomalies`;
+      el("unicode-count").className = "badge " + (totalAll > 0 ? "badge-danger" : "badge-safe");
+    }
+
+    function renderReport(report) {
+      state.lastReport = report;
+      el("score-val").textContent = String(report.risk_score);
+      const badge = el("verdict-badge");
+      badge.textContent = report.recommendation;
+      badge.className = "badge " + (
+        report.recommendation === "SAFE"
+          ? "badge-safe"
+          : report.recommendation === "REVIEW"
+            ? "badge-review"
+            : "badge-danger"
+      );
+
+      el("enforceable-val").textContent = String(report.enforceable_count);
+      el("advisory-val").textContent = String(report.advisory_count);
+      el("rule-summary").textContent = "Rules: " + (report.rule_ids.length ? report.rule_ids.join(", ") : "none");
+
+      const lp = report.least_privilege;
+      el("lp-summary").textContent = `Declared: [${lp.declared_raw.join(", ") || "none"}] | Observed: [${lp.observed.join(", ") || "none"}]`;
+      const capMatrix = el("cap-matrix");
+      clearNode(capMatrix);
+      const allCaps = Array.from(new Set([...lp.declared_canonical, ...lp.observed]));
+      if (lp.has_wildcard) {
+        const w = document.createElement("span");
+        w.className = "cap-pill badge-danger";
+        w.textContent = "WILDCARD (*)";
+        capMatrix.appendChild(w);
+      }
+      for (const cap of allCaps) {
+        const pill = document.createElement("span");
+        const inDecl = lp.declared_canonical.includes(cap);
+        const inObs = lp.observed.includes(cap);
+        pill.className = "cap-pill " + (inObs && !inDecl ? "badge-danger" : !inObs && inDecl ? "badge-review" : "badge-safe");
+        pill.textContent = `${cap}: ${inObs && !inDecl ? "UNDERDECLARED" : !inObs && inDecl ? "OVERDECLARED" : "MATCH"}`;
+        capMatrix.appendChild(pill);
+      }
+      if (!allCaps.length && !lp.has_wildcard) {
+        const none = document.createElement("span");
+        none.className = "cap-pill badge-safe";
+        none.textContent = "docs-only (no capabilities)";
+        capMatrix.appendChild(none);
+      }
+
+      const pipe = el("pipeline-strip");
+      clearNode(pipe);
+      for (const st of report.pipeline_stages) {
+        const chip = document.createElement("div");
+        chip.className = "stage-chip";
+        const strong = document.createElement("strong");
+        strong.textContent = `${st.label} (${st.duration_ms}ms)`;
+        const detail = document.createElement("span");
+        detail.textContent = st.detail;
+        chip.appendChild(strong);
+        chip.appendChild(detail);
+        pipe.appendChild(chip);
+      }
+
+      const corrStrip = el("correlation-strip");
+      clearNode(corrStrip);
+      if (report.correlations.length > 0) {
+        corrStrip.classList.remove("hidden");
+        const head = document.createElement("strong");
+        head.textContent = "Multi-Signal Correlation Alerts: ";
+        corrStrip.appendChild(head);
+        corrStrip.appendChild(
+          document.createTextNode(
+            report.correlations.map((c) => `${c.title} [${c.signals.join("+")}]`).join(" | ")
+          )
+        );
+      } else {
+        corrStrip.classList.add("hidden");
+      }
+
+      const tbody = el("findings-tbody");
+      clearNode(tbody);
+      if (!report.findings.length) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.textContent = "No findings detected — bundle passes pre-publication controls cleanly.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      } else {
+        for (const f of report.findings) {
+          const tr = document.createElement("tr");
+
+          const tdRule = document.createElement("td");
+          const codeRule = document.createElement("code");
+          codeRule.textContent = `${f.rule_id} (${f.severity})`;
+          tdRule.appendChild(codeRule);
+
+          const tdPosture = document.createElement("td");
+          const pBadge = document.createElement("span");
+          pBadge.className = "badge " + (
+            f.posture === "HARD_FAIL" ? "badge-danger" : f.posture === "ADVISORY" ? "badge-info" : "badge-review"
+          );
+          pBadge.textContent = f.posture;
+          tdPosture.appendChild(pBadge);
+
+          const tdLoc = document.createElement("td");
+          const codeLoc = document.createElement("code");
+          codeLoc.textContent = `${f.file_path}:${f.line}`;
+          tdLoc.appendChild(codeLoc);
+
+          const tdMsg = document.createElement("td");
+          const msgStrong = document.createElement("div");
+          msgStrong.textContent = f.message;
+          const remDiv = document.createElement("div");
+          remDiv.style.color = "var(--text-muted)";
+          remDiv.style.fontSize = "11.5px";
+          remDiv.textContent = "Fix: " + f.remediation;
+          tdMsg.appendChild(msgStrong);
+          tdMsg.appendChild(remDiv);
+
+          const tdFw = document.createElement("td");
+          const fwCode = document.createElement("code");
+          fwCode.textContent = (f.framework_tags || []).join(", ");
+          tdFw.appendChild(fwCode);
+
+          tr.append(tdRule, tdPosture, tdLoc, tdMsg, tdFw);
+          tbody.appendChild(tr);
+        }
+      }
+      renderEditorAndUnicode();
+    }
+
+    async function runScan() {
+      state.files[state.activeFile] = el("file-editor").value;
+      const res = await fetch("/api/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fixture_id: state.activeFixtureId, files: state.files }),
+      });
+      const data = await res.json();
+      renderReport(data);
+    }
+
+    async function runRemediate() {
+      state.files[state.activeFile] = el("file-editor").value;
+      const res = await fetch("/api/remediate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fixture_id: state.activeFixtureId, files: state.files }),
+      });
+      const data = await res.json();
+      state.files = data.remediated_files;
+      renderFileTabs();
+      renderReport(data.after_report);
+
+      el("diff-section").classList.remove("hidden");
+      el("diff-title").textContent = `Break-and-Fix Applied: Score ${data.before_score} -> ${data.after_score} (${data.before_recommendation} -> ${data.after_recommendation})`;
+      el("diff-box").textContent = data.diffs.length
+        ? data.diffs.map((d) => d.diff).join("\n")
+        : "No changes required — bundle was already clean.";
+    }
+
+    async function openSarif() {
+      state.files[state.activeFile] = el("file-editor").value;
+      const res = await fetch("/api/sarif", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fixture_id: state.activeFixtureId, files: state.files }),
+      });
+      const sarif = await res.json();
+      el("sarif-json").textContent = JSON.stringify(sarif, null, 2);
+      el("sarif-dialog").showModal();
+    }
+
+    function selectFixture(fixtureId) {
+      const fx = state.fixtures.find((f) => f.id === fixtureId) || state.fixtures[0];
+      if (!fx) return;
+      state.activeFixtureId = fx.id;
+      state.files = { ...fx.files };
+      state.activeFile = "SKILL.md";
+      el("fixture-summary").textContent = fx.summary;
+      el("diff-section").classList.add("hidden");
+      renderFileTabs();
+      renderEditorAndUnicode();
+      runScan();
+    }
+
+    async function init() {
+      const res = await fetch("/api/fixtures");
+      const data = await res.json();
+      state.fixtures = data.fixtures || [];
+      const select = el("fixture-select");
+      clearNode(select);
+      for (const fx of state.fixtures) {
+        const opt = document.createElement("option");
+        opt.value = fx.id;
+        opt.textContent = fx.title;
+        select.appendChild(opt);
+      }
+      select.value = state.activeFixtureId;
+      select.addEventListener("change", (e) => selectFixture(e.target.value));
+      el("scan-btn").addEventListener("click", runScan);
+      el("fix-btn").addEventListener("click", runRemediate);
+      el("sarif-btn").addEventListener("click", openSarif);
+      el("close-sarif-btn").addEventListener("click", () => el("sarif-dialog").close());
+      el("copy-sarif-btn").addEventListener("click", () => {
+        navigator.clipboard.writeText(el("sarif-json").textContent || "");
+      });
+      el("sarif-dialog").addEventListener("click", (e) => {
+        if (e.target === el("sarif-dialog")) el("sarif-dialog").close();
+      });
+
+      selectFixture(state.activeFixtureId);
+    }
+
+    init();
+  </script>
+</body>
+</html>
