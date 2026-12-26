@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-27",
+  "generated_at": "2026-12-26T23:12:00Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.0,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "3DGameAgentBench: Multi-Turn Spec-Drift & Cumulative Regression Gate for Coding Agents",
+      "url": "https://arxiv.org/abs/2612.41291",
+      "category": "ai_agents",
+      "score": 9.0,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.0,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "3dgameagentbench-spec-drift-gate",
+      "why_now": "Published Dec 24-25, 2026 (arXiv:2612.41291, Hugging Face Daily Papers) with an Apache-2.0 runner/evaluator at github.com/suyoumo/3DGameAgentBench (pushed Dec 25, 2026), 3DGameAgentBench evaluates 25 coding-agent setups across 65 multi-turn projects (529 changing requests, 1,071 tests) and reveals that 25 of 53 builds (47%) passing every final-turn check silently broke an earlier requirement—even flipping the #1 and #2 leaderboard rankings.",
+      "vertical_slice_idea": "Build a local Multi-Turn Spec-Drift & Cumulative Regression Gate Workbench (Python backend + interactive HTML5/JS web UI, MOCK_MODE=1 default) that replays a 5-turn evolving app/game spec (add -> revise -> hide UI -> refactor -> withdraw), compares Naive Final-Turn-Only verification against Cumulative Earlier-Turn Invariant Replay, visualizes silent feature deletions in red, and enforces an invariant-locked regression gate before accepting agent edits."
+    },
+    {
+      "title": "Pre-Q-Day Watch: P-256 CA Chain Distrust & Hybrid ML-KEM TLS Readiness Lab",
+      "url": "https://github.com/spies-at-tamu/pre-q-day-watch",
+      "category": "pqc",
+      "score": 8.88,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.0,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "pre-q-day-ca-mlkem-tls-lab",
+      "why_now": "Following the Dec 2, 2026 NSA/ONCD/CISA Pre-Q-Day warning and Chrome/Edge/Safari's hard March 15, 2027 deadline to distrust certificate chains signed by ECDSA P-256 CA keys (78 days remaining), SPIES Lab's daily tracker (arXiv:2612.25886; github.com/spies-at-tamu/pre-q-day-watch, Dec 25-26 scan pushed Dec 26) shows 2,861 of 13,109 sites (21.8%) still chain to a P-256 CA key and 31.2% lack X25519MLKEM768 hybrid key exchange.",
+      "vertical_slice_idea": "Safe local offline simulation: build an interactive Pre-Q-Day TLS & Certificate-Chain Readiness Lab (Python + web UI, MOCK_MODE=1 default) using local synthetic X.509 PEM chains and deterministic TLS handshake traces (never scanning live external hosts) to show why a P-384 leaf certificate still triggers a browser interstitial on March 15, 2027 if an intermediate CA uses P-256, simulate X25519 vs. X25519MLKEM768 hybrid KEX negotiation, and generate one-click P-384/ML-DSA-ready chain & nginx TLS remediation diffs."
+    },
+    {
+      "title": "CVE-2026-138442 (CWE-470): Unsafe-Reflection Script Sandbox Break-and-Fix Lab",
+      "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+      "category": "cybersecurity",
+      "score": 8.7,
+      "breakdown": {
+        "novelty": 8.25,
+        "buildability": 9.0,
+        "leverage": 8.75,
+        "demoability": 8.75
+      },
+      "slug": "cve-2026-138442-reflection-sandbox",
+      "why_now": "Added to CISA's Known Exploited Vulnerabilities (KEV) Catalog on Dec 22, 2026 (federal patch deadline Dec 25, 2026) following active zero-day exploitation, ServiceNow AI Platform CVE-2026-138442 (CVSS v4.0 9.3, KB3241765) is an unauthenticated script-sandbox escape rooted in CWE-470 (unsafe reflection using externally controlled input to select classes or code)—an acute architectural risk for every low-code and AI workflow platform.",
+      "vertical_slice_idea": "Safe local offline break-and-fix simulation: build an interactive CWE-470 Reflection-Boundary & Script-Sandbox Hardening Workbench (Python + web UI, MOCK_MODE=1 default, zero external targets) modeling a synthetic workflow script evaluator where dynamic class/attribute resolution via unvalidated reflection traverses a gadget chain to escape the sandbox in Vulnerable Mode, then toggle Hardened Mode to enforce static AST allowlists, sealed capability proxies, and deterministic regression tests."
+    }
+  ]
+}
