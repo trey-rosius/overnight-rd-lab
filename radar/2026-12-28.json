@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-28",
+  "generated_at": "2026-12-27T23:05:00Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.15,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "CVE-2026-81735: MCP HTTP Binding & Version-Invariant Supply-Chain Break-and-Fix Lab",
+      "url": "https://www.rescana.com/post/bytedance-ui-tars-desktop-cve-2026-81735-mcp-servers-unauthenticated-command-execution-restrict-access-now",
+      "category": "cybersecurity",
+      "score": 9.15,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.5,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "mcp-http-unauth-binding-lab",
+      "why_now": "Analyzed Dec 26, 2026, ByteDance UI-TARS-desktop CVE-2026-81735 (CVSS 10.0 Critical, CWE-306) exposes unauthenticated run_command execution over Streamable HTTP/SSE because mcp-http-server defaulted to listening on :: with optional auth middleware omitted by @agent-infra/mcp-server-commands and @agent-infra/mcp-server-filesystem. Crucially, the upstream fix commit c2ad42e3 changed :: to 127.0.0.1 without bumping mcp-http-server past 1.2.4—and as of Dec 26, published npm packages (1.2.4 / 1.2.29) still ship the :: default, breaking version-only SBOM checks.",
+      "vertical_slice_idea": "Build a safe, 100% offline MCP HTTP Binding & Version-Drift Break-and-Fix Lab (Python/Node backend + interactive web UI, MOCK_MODE=1) that inspects synthetic mcp-http-server dist/startServer.js artifacts and MCP server launch flags, demonstrates why semver-only checks miss the unbumped 1.2.4 :: trap, replays a safe local unauthenticated run_command simulation in Vulnerable Mode, and enforces loopback binding plus mandatory bearer-auth middleware in Hardened Mode."
+    },
+    {
+      "title": "AgentCore Dogwood Temporal Policy Compiler & Fail-Closed MCP Guardrail Sandbox",
+      "url": "https://aws.amazon.com/blogs/machine-learning/author-dogwood-policies-in-your-coding-agent-for-amazon-bedrock-agentcore/",
+      "category": "ai_agents",
+      "score": 8.85,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 8.5,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "dogwood-mcp-temporal-policy-lab",
+      "why_now": "Between Dec 22 and Dec 25, 2026, AWS launched the Apache-2.0 writing-agentcore-policy coding-agent skill (aws/agent-toolkit-for-aws, updated Dec 25) alongside GA third-party guardrails in AgentCore Policy (Dec 23-24). Grounded in the open-source Dogwood MFOTL temporal Cedar language (dogwood-policy/dogwood), the skill compiles MCP/OpenAPI tool schemas and natural-language rules into temporal policies (rate limits, 24h prerequisite steps, cumulative caps) while cleanly separating non-translatable rules and explicit unit/threshold assumptions.",
+      "vertical_slice_idea": "Build a local Dogwood Temporal Policy Compiler & Fail-Closed MCP Gateway Sandbox (Python backend + interactive web UI, MOCK_MODE=1) that ingests MCP tool schemas and natural-language compliance rules, partitions them into dogwood_translatable vs. non_translatable outputs with surfaced assumptions, and lets users step through multi-turn tool traces (formerly within 24h prerequisites, rate limits, and mocked third-party prompt-injection guardrail failures that fail closed with DENY audit spans)."
+    },
+    {
+      "title": "qrp-mcp v0.62.0: Call-Flow-Verified PQC Scanner & Provenance-Aware CBOM Inspector",
+      "url": "https://github.com/StanimirTenev/qrp-mcp/releases/tag/v0.62.0",
+      "category": "pqc",
+      "score": 8.65,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.0,
+        "leverage": 8.5,
+        "demoability": 8.5
+      },
+      "slug": "qrp-mcp-callflow-cbom-lab",
+      "why_now": "Released Dec 26, 2026 (Apache-2.0, zero network calls), qrp-mcp v0.62.0 directly closes the blind spots flagged in GitHub's Dec 18-21 AI Scan crypto alerts and Big Tech's Dec 21 accelerated 2027 PQC deadlines: it distinguishes decorative PQC string constants ('offered') from real typed-variable PQC call-flows, excludes inline test code and truncated key headers, and emits CycloneDX CBOMs with explicit coverage.not_examined provenance.",
+      "vertical_slice_idea": "Build a safe, offline Call-Flow-Verified PQC & Coverage-Aware CBOM Workbench (Python backend + interactive web UI, MOCK_MODE=1 with optional qrp-mcp adapter) that scans synthetic multi-language codebases, contrasts naive keyword-grep false positives ('label = \"ML-KEM-768\"') against typed call-flow resolution ('alg: str = \"ML-KEM-768\"'), exposes unexamined files with coverage reasons, and outputs a CycloneDX CBOM plus classical-to-ML-KEM/ML-DSA migration diffs."
+    }
+  ]
+}
