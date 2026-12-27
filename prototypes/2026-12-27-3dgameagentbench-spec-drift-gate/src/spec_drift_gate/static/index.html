@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>3DGameAgentBench — Multi-Turn Spec-Drift &amp; Cumulative Regression Gate</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182133;
+      --border: #26324a;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --green-bg: rgba(52, 211, 153, 0.12);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --amber: #fbbf24;
+      --amber-bg: rgba(251, 191, 36, 0.12);
+      --slate: #64748b;
+      --slate-bg: rgba(100, 116, 139, 0.16);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #141e33 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .title-group h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .pill.ok {
+      color: var(--green);
+      border-color: rgba(52, 211, 153, 0.35);
+      background: var(--green-bg);
+    }
+
+    .pill.danger {
+      color: var(--red);
+      border-color: rgba(248, 113, 113, 0.4);
+      background: var(--red-bg);
+    }
+
+    .pill.warn {
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.35);
+      background: var(--amber-bg);
+    }
+
+    .pill.muted {
+      color: #cbd5e1;
+      border-color: rgba(100, 116, 139, 0.45);
+      background: var(--slate-bg);
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    button:hover { border-color: var(--accent); background: #1e293d; }
+    button.primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+    button.primary:hover { background: #1d4ed8; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 120ms ease;
+    }
+
+    tbody tr:hover { background: rgba(96, 165, 250, 0.08); }
+    tbody tr.selected {
+      background: rgba(96, 165, 250, 0.14);
+      outline: 1px solid rgba(96, 165, 250, 0.45);
+    }
+
+    .turn-stepper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .turn-btn {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .turn-btn.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .turn-btn .turn-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .turn-btn .turn-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .inv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .inv-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+    }
+
+    .inv-item.drift {
+      border-color: rgba(248, 113, 113, 0.65);
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    .inv-item.withdrawn {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+
+    .inv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .inv-id {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .inv-detail {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .deleted-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .code-diff {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.45;
+      background: #070a10;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .diff-line {
+      white-space: pre;
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .diff-add { background: rgba(52, 211, 153, 0.14); color: #a7f3d0; }
+    .diff-del { background: rgba(248, 113, 113, 0.18); color: #fecaca; }
+    .diff-hunk { color: var(--accent); font-weight: 700; }
+
+    dialog {
+      width: min(860px, 94vw);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    dialog::backdrop {
+      background: rgba(4, 7, 13, 0.75);
+      backdrop-filter: blur(3px);
+    }
+
+    .dialog-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    select, textarea {
+      width: 100%;
+      background: #080c14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font: inherit;
+    }
+
+    textarea {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      min-height: 220px;
+      resize: vertical;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>3DGameAgentBench · Multi-Turn Spec-Drift &amp; Cumulative Regression Gate</h1>
+        <p class="subtitle">
+          Comparing <strong>Naive Final-Turn-Only Checks</strong> vs. <strong>Cumulative Earlier-Turn Invariant Replay</strong> across evolving agent specs
+        </p>
+      </div>
+      <div class="header-actions">
+        <span class="pill" id="paper-badge">arXiv:2612.41291</span>
+        <span class="pill ok" id="mock-badge">MOCK_MODE=1 (Offline Sandbox)</span>
+        <button class="primary" id="open-probe-btn" type="button">Custom Patch Probe</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Benchmark Summary">
+      <div class="card">
+        <div class="kpi-label">Final-Turn-Only Gate</div>
+        <div class="kpi-value" id="kpi-naive">—</div>
+        <div class="kpi-sub">Agents passing 100% of Turn 5 checks alone</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Silent Spec Drift Caught</div>
+        <div class="kpi-value" style="color: var(--red)" id="kpi-drift">—</div>
+        <div class="kpi-sub">Final-pass builds that broke an earlier-turn invariant</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Leaderboard Rank Flip</div>
+        <div class="kpi-value" style="color: var(--green)" id="kpi-flip">—</div>
+        <div class="kpi-sub" id="kpi-flip-sub">Cumulative replay flips #1 vs #2</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Active Spec Lifecycle</div>
+        <div class="kpi-value" id="kpi-turns">5 Turns · 8 Invariants</div>
+        <div class="kpi-sub">Add → Modify → Hide UI → Refactor → Withdraw</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 18px;">
+      <div class="section-title">
+        <span>Leaderboard Rank-Flip Comparison (Click an agent to inspect its 5-turn trace)</span>
+        <span class="pill muted">Sorted by Naive Final-Turn Rank</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Agent</th>
+              <th>Naive Final-Turn Gate (T5)</th>
+              <th>Cumulative Replay Gate (T1–T5)</th>
+              <th>Silent Earlier-Turn Drift</th>
+              <th>Rank Shift</th>
+              <th>Gate Verdict</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 18px;">
+      <div class="section-title">
+        <span id="inspector-title">Turn-by-Turn Invariant Replay</span>
+        <span class="pill" id="inspector-agent-pill">Loading...</span>
+      </div>
+      <p class="subtitle" id="turn-prompt-text" style="margin-bottom: 10px;"></p>
+
+      <div class="turn-stepper" id="turn-stepper" role="tablist" aria-label="Turn Selector"></div>
+
+      <div class="split-grid">
+        <div class="card" style="background: #0f1523;">
+          <div class="section-title">
+            <span>Naive Final-Turn-Only Checks</span>
+            <span class="pill" id="naive-turn-pill">—</span>
+          </div>
+          <p class="subtitle" style="margin-bottom: 10px;">
+            Only executes assertions introduced in the active turn prompt—blind to silent deletions from earlier turns.
+          </p>
+          <div class="inv-list" id="naive-checks-list"></div>
+        </div>
+
+        <div class="card" style="background: #0f1523;">
+          <div class="section-title">
+            <span>Cumulative Invariant Replay Gate</span>
+            <span class="pill" id="cum-turn-pill">—</span>
+          </div>
+          <p class="subtitle" style="margin-bottom: 10px;">
+            Replays all active non-withdrawn invariants from Turns 1..N and isolates withdrawn features cleanly.
+          </p>
+          <div class="inv-list" id="cum-checks-list"></div>
+        </div>
+      </div>
+
+      <div class="card" style="background: #0f1523;">
+        <div class="section-title">
+          <span>Turn-Over-Turn Code Diff &amp; Deleted Symbol Detection</span>
+          <span class="pill" id="diff-symbols-count">0 deleted</span>
+        </div>
+        <div class="deleted-strip" id="deleted-symbols-strip"></div>
+        <div class="code-diff" id="code-diff-view"></div>
+      </div>
+    </section>
+  </div>
+
+  <dialog id="probe-dialog" aria-labelledby="probe-dialog-title">
+    <div class="dialog-head">
+      <h2 id="probe-dialog-title" style="margin: 0; font-size: 1.1rem;">Custom Turn-5 Patch Probe (Live AST + Runtime Gate)</h2>
+      <button type="button" id="close-probe-btn">Close</button>
+    </div>
+    <p class="subtitle" style="margin-bottom: 12px;">
+      Select a realistic Turn-5 drift mutation preset or edit the sandboxed Python <code>ArenaEngine</code> snapshot directly, then run the Cumulative Regression Gate.
+    </p>
+    <div class="form-row">
+      <label for="probe-preset-select"><strong>Drift Mutation Preset</strong></label>
+      <select id="probe-preset-select"></select>
+    </div>
+    <div class="form-row">
+      <label for="probe-code-editor"><strong>Candidate Turn-5 <code>ArenaEngine</code> Snapshot</strong></label>
+      <textarea id="probe-code-editor" spellcheck="false"></textarea>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <button class="primary" id="run-probe-btn" type="button">Run Cumulative Regression Gate</button>
+      <div id="probe-verdict-summary" style="display: flex; gap: 8px; align-items: center;"></div>
+    </div>
+    <div class="inv-list" id="probe-results-list" style="margin-top: 14px; max-height: 240px; overflow-y: auto;"></div>
+  </dialog>
+
+  <script>
+    const state = {
+      overview: null,
+      selectedAgentId: "astra_6_3_naive",
+      selectedTurn: 5,
+    };
+
+    function pill(text, tone) {
+      const span = document.createElement("span");
+      span.className = `pill ${tone}`;
+      span.textContent = text;
+      return span;
+    }
+
+    function clearEl(el) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function renderKPIs(data) {
+      const m = data.headline_metrics;
+      document.getElementById("mock-badge").textContent = data.mock_mode
+        ? "MOCK_MODE=1 (Offline Sandbox)"
+        : "MOCK_MODE=0 (Live Hook)";
+      document.getElementById("kpi-naive").textContent = `${m.naive_final_pass_count} / ${m.agents_evaluated} PASS`;
+      document.getElementById("kpi-drift").textContent = `${m.silent_drift_caught_count} / ${m.naive_final_pass_count} DRIFTED`;
+      document.getElementById("kpi-flip").textContent = m.rank_flip_detected ? "RANK FLIPPED" : "STABLE";
+      const winner = data.reports.find((r) => r.summary.cumulative_rank === 1);
+      if (winner) {
+        document.getElementById("kpi-flip-sub").textContent =
+          `${winner.summary.display_name} (${winner.summary.rank_delta_label})`;
+      }
+    }
+
+    function renderLeaderboard(data) {
+      const tbody = document.getElementById("leaderboard-body");
+      clearEl(tbody);
+
+      for (const report of data.reports) {
+        const s = report.summary;
+        const tr = document.createElement("tr");
+        if (s.agent_id === state.selectedAgentId) {
+          tr.classList.add("selected");
+        }
+        tr.addEventListener("click", () => {
+          state.selectedAgentId = s.agent_id;
+          renderLeaderboard(state.overview);
+          renderInspector();
+        });
+
+        const tdAgent = document.createElement("td");
+        const strong = document.createElement("strong");
+        strong.textContent = s.display_name;
+        const note = document.createElement("div");
+        note.className = "subtitle";
+        note.style.fontSize = "0.78rem";
+        note.textContent = `${s.latency_seconds}s · ${s.tokens_used.toLocaleString()} tok · ${s.strategy_note}`;
+        tdAgent.append(strong, note);
+
+        const tdNaive = document.createElement("td");
+        tdNaive.appendChild(
+          pill(
+            `#${s.naive_rank} · ${s.naive_final_turn_passed ? "PASS" : "FAIL"} (${s.naive_final_score_pct}%)`,
+            s.naive_final_turn_passed ? "ok" : "danger"
+          )
+        );
+
+        const tdCum = document.createElement("td");
+        tdCum.appendChild(
+          pill(
+            `${s.cumulative_gate_passed ? "PASS" : "FAIL"} (${s.cumulative_score_pct}%)`,
+            s.cumulative_gate_passed ? "ok" : "danger"
+          )
+        );
+
+        const tdDrift = document.createElement("td");
+        if (s.silent_regression_count > 0) {
+          tdDrift.appendChild(
+            pill(`${s.silent_regression_count} broken (${s.broken_invariant_ids.join(", ")})`, "danger")
+          );
+        } else {
+          tdDrift.appendChild(pill("0 silent regressions", "ok"));
+        }
+
+        const tdRank = document.createElement("td");
+        tdRank.appendChild(
+          pill(
+            s.rank_delta_label,
+            s.verdict === "PROMOTE" ? "ok" : "danger"
+          )
+        );
+
+        const tdVerdict = document.createElement("td");
+        tdVerdict.appendChild(
+          pill(
+            s.verdict,
+            s.verdict === "PROMOTE" ? "ok" : "danger"
+          )
+        );
+
+        tr.append(tdAgent, tdNaive, tdCum, tdDrift, tdRank, tdVerdict);
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderCheckCard(check, showSilentFlag) {
+      const box = document.createElement("div");
+      box.className = "inv-item";
+      if (check.lifecycle === "withdrawn") {
+        box.classList.add("withdrawn");
+      } else if (!check.passed) {
+        box.classList.add("drift");
+      }
+
+      const head = document.createElement("div");
+      head.className = "inv-header";
+
+      const left = document.createElement("span");
+      left.className = "inv-id";
+      left.textContent = `${check.invariant_id} (T${check.introduced_turn}) · ${check.title}`;
+
+      let badge;
+      if (check.lifecycle !== "active") {
+        badge = pill(check.lifecycle.toUpperCase(), "muted");
+      } else if (check.passed) {
+        badge = pill("PASS", "ok");
+      } else if (showSilentFlag && check.is_silent_regression) {
+        badge = pill("SILENT DRIFT", "danger");
+      } else {
+        badge = pill("FAIL", "danger");
+      }
+
+      head.append(left, badge);
+
+      const detail = document.createElement("div");
+      detail.className = "inv-detail";
+      detail.textContent = check.detail;
+
+      box.append(head, detail);
+      if (check.missing_symbols && check.missing_symbols.length > 0 && check.lifecycle === "active") {
+        const miss = document.createElement("div");
+        miss.className = "inv-detail";
+        miss.style.color = "var(--red)";
+        miss.style.marginTop = "4px";
+        miss.textContent = `Missing symbols: ${check.missing_symbols.join(", ")}`;
+        box.appendChild(miss);
+      }
+      return box;
+    }
+
+    function renderInspector() {
+      const data = state.overview;
+      const report = data.reports.find((r) => r.summary.agent_id === state.selectedAgentId) || data.reports[0];
+      const turn = report.turns[state.selectedTurn - 1];
+      const turnSpec = data.turn_specs[state.selectedTurn - 1];
+
+      document.getElementById("inspector-title").textContent =
+        `Turn-by-Turn Invariant Replay — ${report.summary.display_name}`;
+      const agentPill = document.getElementById("inspector-agent-pill");
+      agentPill.className = `pill ${report.summary.verdict === "PROMOTE" ? "ok" : "danger"}`;
+      agentPill.textContent = `${report.summary.verdict} · ${report.summary.rank_delta_label}`;
+
+      document.getElementById("turn-prompt-text").textContent =
+        `Turn ${turnSpec.turn_number} [${turnSpec.request_type.toUpperCase()}]: ${turnSpec.prompt}`;
+
+      // Stepper
+      const stepper = document.getElementById("turn-stepper");
+      clearEl(stepper);
+      for (const t of report.turns) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `turn-btn ${t.turn_number === state.selectedTurn ? "active" : ""}`;
+        btn.addEventListener("click", () => {
+          state.selectedTurn = t.turn_number;
+          renderInspector();
+        });
+
+        const meta = document.createElement("div");
+        meta.className = "turn-meta";
+        const label = document.createElement("span");
+        label.textContent = `T${t.turn_number} · ${t.request_type.toUpperCase()}`;
+        const status = pill(
+          t.cumulative_passed ? `${t.active_invariants_passed}/${t.active_invariants_total}` : `${t.silent_regressions.length} DRIFT`,
+          t.cumulative_passed ? "ok" : "danger"
+        );
+        meta.append(label, status);
+
+        const title = document.createElement("div");
+        title.className = "turn-name";
+        title.textContent = t.title;
+
+        btn.append(meta, title);
+        stepper.appendChild(btn);
+      }
+
+      // Naive Turn checks
+      const naiveChecks = turn.checks.filter(
+        (c) => c.lifecycle === "active" && c.introduced_turn === turn.turn_number
+      );
+      const naivePill = document.getElementById("naive-turn-pill");
+      naivePill.className = `pill ${turn.final_turn_only_passed ? "ok" : "danger"}`;
+      naivePill.textContent = `${turn.final_turn_checks_passed}/${turn.final_turn_checks_total} ${turn.final_turn_only_passed ? "PASS" : "FAIL"}`;
+
+      const naiveList = document.getElementById("naive-checks-list");
+      clearEl(naiveList);
+      for (const c of naiveChecks) {
+        naiveList.appendChild(renderCheckCard(c, false));
+      }
+
+      // Cumulative checks
+      const cumPill = document.getElementById("cum-turn-pill");
+      cumPill.className = `pill ${turn.cumulative_passed ? "ok" : "danger"}`;
+      cumPill.textContent = `${turn.active_invariants_passed}/${turn.active_invariants_total} Active ${turn.cumulative_passed ? "PASS" : "BLOCKED"}`;
+
+      const cumList = document.getElementById("cum-checks-list");
+      clearEl(cumList);
+      for (const c of turn.checks) {
+        cumList.appendChild(renderCheckCard(c, true));
+      }
+
+      // Diff & Deleted Symbols
+      const delCountPill = document.getElementById("diff-symbols-count");
+      delCountPill.className = `pill ${turn.deleted_symbols.length > 0 ? "warn" : "ok"}`;
+      delCountPill.textContent = `${turn.deleted_symbols.length} deleted · ${turn.added_symbols.length} added`;
+
+      const delStrip = document.getElementById("deleted-symbols-strip");
+      clearEl(delStrip);
+      if (turn.deleted_symbols.length > 0) {
+        for (const sym of turn.deleted_symbols) {
+          delStrip.appendChild(pill(`- ${sym}()`, "danger"));
+        }
+      } else {
+        delStrip.appendChild(pill("No symbols deleted in this turn", "ok"));
+      }
+      for (const sym of turn.added_symbols) {
+        delStrip.appendChild(pill(`+ ${sym}()`, "ok"));
+      }
+
+      const diffEl = document.getElementById("code-diff-view");
+      clearEl(diffEl);
+      const rawDiff = turn.unified_diff || "(Turn 1 initial snapshot — no prior turn diff)";
+      for (const line of rawDiff.split("\n")) {
+        const div = document.createElement("div");
+        div.className = "diff-line";
+        if (line.startsWith("+") && !line.startsWith("+++")) {
+          div.classList.add("diff-add");
+        } else if (line.startsWith("-") && !line.startsWith("---")) {
+          div.classList.add("diff-del");
+        } else if (line.startsWith("@@")) {
+          div.classList.add("diff-hunk");
+        }
+        div.textContent = line || " ";
+        diffEl.appendChild(div);
+      }
+    }
+
+    async function loadPresetCode(preset) {
+      const resp = await fetch(`/api/probe-preset?preset=${encodeURIComponent(preset)}`);
+      if (!resp.ok) return;
+      const data = await resp.json();
+      document.getElementById("probe-code-editor").value = data.source_code;
+    }
+
+    async function runCustomProbe() {
+      const preset = document.getElementById("probe-preset-select").value;
+      const customSource = document.getElementById("probe-code-editor").value;
+      const summaryEl = document.getElementById("probe-verdict-summary");
+      const listEl = document.getElementById("probe-results-list");
+      clearEl(summaryEl);
+      clearEl(listEl);
+
+      const resp = await fetch("/api/probe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ preset, custom_source: customSource }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        summaryEl.appendChild(pill(`ERROR: ${data.error || "Probe failed"}`, "danger"));
+        return;
+      }
+
+      const t = data.turn_evaluation;
+      summaryEl.appendChild(
+        pill(
+          `Naive Turn-5: ${data.naive_final_turn_passed ? "PASS" : "FAIL"}`,
+          data.naive_final_turn_passed ? "ok" : "danger"
+        )
+      );
+      summaryEl.appendChild(
+        pill(
+          `Gate Verdict: ${data.verdict} (${t.active_invariants_passed}/${t.active_invariants_total})`,
+          data.verdict === "PROMOTE" ? "ok" : "danger"
+        )
+      );
+
+      for (const c of t.checks) {
+        listEl.appendChild(renderCheckCard(c, true));
+      }
+    }
+
+    function setupProbeDialog(data) {
+      const dialog = document.getElementById("probe-dialog");
+      const select = document.getElementById("probe-preset-select");
+      clearEl(select);
+      for (const [key, info] of Object.entries(data.probe_presets)) {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = info.label;
+        select.appendChild(opt);
+      }
+      select.value = "drop_velocity_clamp";
+
+      document.getElementById("open-probe-btn").addEventListener("click", async () => {
+        await loadPresetCode(select.value);
+        dialog.showModal();
+        await runCustomProbe();
+      });
+
+      document.getElementById("close-probe-btn").addEventListener("click", () => dialog.close());
+      dialog.addEventListener("click", (ev) => {
+        if (ev.target === dialog) dialog.close();
+      });
+
+      select.addEventListener("change", async () => {
+        await loadPresetCode(select.value);
+        await runCustomProbe();
+      });
+
+      document.getElementById("run-probe-btn").addEventListener("click", runCustomProbe);
+    }
+
+    async function init() {
+      const resp = await fetch("/api/overview");
+      const data = await resp.json();
+      state.overview = data;
+      renderKPIs(data);
+      renderLeaderboard(data);
+      renderInspector();
+      setupProbeDialog(data);
+    }
+
+    init();
+  </script>
+</body>
+</html>
