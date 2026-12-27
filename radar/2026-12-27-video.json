@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-27",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "3dgameagentbench-spec-drift-gate",
+      "category": "ai_agents",
+      "topic": "3DGameAgentBench: Multi-Turn Spec-Drift & Cumulative Regression Gate",
+      "jobId": "ex-my59zh9o-xsvw",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "graph",
+      "captions": "marker",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Almost half of coding agent builds that pass every final-turn test have already silently broken an earlier requirement.\n\nThat is the headline finding from Three-D Game Agent Bench, a new multi-turn evaluation suite testing twenty-five coding agent setups across sixty-five evolving browser projects, five hundred twenty-nine changing requests, and more than one thousand runtime checks. In real software work, users constantly add features, revise rules, hide debug panels while keeping internal telemetry, refactor modules, and withdraw old mechanics. When evaluators grade only the final turn, twenty-five of fifty-three passing builds quietly dropped earlier physics bounds or state persistence, even flipping the number-one and number-two models on the leaderboard.\n\nInstead of trusting final-turn green lights, a cumulative regression gate replays every active invariant across turns one through five. It separates superseded or withdrawn requirements from active rules and flags silently deleted methods through abstract syntax tree inspection before accepting any patch.\n\nOvernight, our lab built a zero-dependency Python three point twelve Spec-Drift and Cumulative Regression Gate workbench running completely offline in mock mode. Across a five-turn arena replay, visual diff viewer, and interactive custom patch probe, four automated unit and local web tests passed, reproducing the number-two to number-one rank flip and catching silent regressions before merge.",
+      "idempotencyKey": "overnight-2026-12-27-3dgameagentbench-spec-drift-gate"
+    },
+    {
+      "rank": 2,
+      "slug": "pre-q-day-ca-mlkem-tls-lab",
+      "category": "pqc",
+      "topic": "Pre-Q-Day Watch: P-256 CA Distrust & Hybrid ML-KEM TLS Readiness",
+      "jobId": "ex-my59zimb-artt",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "educloud",
+      "captions": "subtle",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Seventy-eight days from now, major browsers will start rejecting thousands of websites over a hidden certificate authority flaw.\n\nFollowing December's federal Pre-Q-Day advisory, Chrome, Edge, and Safari will distrust any T-L-S certificate chain signed by an elliptic-curve P-two-fifty-six certificate authority key starting March fifteenth, twenty twenty-seven. According to the daily Pre-Q-Day Watch tracker from Texas A and M's S-P-I-E-S Lab, nearly twenty-two percent of more than thirteen thousand monitored domains still chain up to a P-two-fifty-six authority, including almost one in five government and education sites. Even worse, thirty-one percent still lack hybrid post-quantum key exchange, leaving encrypted traffic exposed to Harvest Now, Decrypt Later interception. Most security scanners only inspect the leaf certificate and miss the trap: even a compliant P-three-eighty-four leaf triggers a browser interstitial error if its intermediate authority uses P-two-fifty-six.\n\nOur vertical slice idea models an offline Pre-Q-Day readiness lab using synthetic X-five-oh-nine certificate chains and deterministic handshake traces with zero live network probes. To stay online and post-quantum ready, audit your entire certificate chain from leaf through intermediate to root. Rotate any P-two-fifty-six intermediate authorities to P-three-eighty-four or M-L-D-S-A, generate verified server config diffs, and enable hybrid X-two-five-five-one-nine M-L-KEM seven-six-eight in T-L-S one point three before March arrives.",
+      "idempotencyKey": "overnight-2026-12-27-pre-q-day-ca-mlkem-tls-lab"
+    },
+    {
+      "rank": 3,
+      "slug": "cve-2026-138442-reflection-sandbox",
+      "category": "cybersecurity",
+      "topic": "CVE-2026-138442 (CWE-470): Defending AI Workflows Against Reflection Sandbox Escapes",
+      "jobId": "ex-my59zit2-pc6h",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "blueprint",
+      "captions": "karaoke",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "An unauthenticated zero-day flaw rated nine point three on the severity scale just hit federal exploit lists because a workflow sandbox trusted dynamic reflection.\n\nAdded to CISA's Known Exploited Vulnerabilities catalog on December twenty-second, twenty twenty-six, with a federal patch deadline three days later, C-V-E twenty twenty-six one-three-eight-four-four-two targets an enterprise A-I workflow platform through C-W-E four seventy: using untrusted input to select classes or code at runtime. Many low-code and agentic workflow engines evaluate user-supplied expressions inside a restricted sandbox, assuming blocked imports keep internal secrets safe. Yet when an evaluator permits dynamic attribute lookups or reflective class resolution, an untrusted expression can hop across innocent helper objects, moving from a plain string or list up to its parent type and loader, escaping the sandbox boundary without calling an explicit import statement.\n\nOur vertical slice idea models this defense safely offline in a local reflection-boundary break-and-fix workbench with zero external targets. To eliminate reflection gadget paths in your own platforms, never pass untrusted expressions to dynamic attribute or class resolvers. Instead, parse expressions with a strict static abstract syntax tree allowlist, wrap runtime objects in capability-scoped proxies, and replace dynamic reflection with an explicit non-reflective dispatcher verified by deterministic regression tests.",
+      "idempotencyKey": "overnight-2026-12-27-cve-2026-138442-reflection-sandbox"
+    }
+  ]
+}
