@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-28",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "mcp-http-unauth-binding-lab",
+      "category": "cybersecurity",
+      "topic": "CVE-2026-81735: MCP HTTP Binding & Version-Invariant Drift Lab",
+      "jobId": "ex-my6pdi6p-vdeg",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "diner",
+      "captions": "bold",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "C-V-E twenty twenty-six eighty-one seven thirty-five is a C-V-S-S ten point zero critical flaw exposing unauthenticated shell execution on developer workstations.\n\nWhen ByteDance U-I-TARS Desktop launched its Model Context Protocol command and filesystem servers with a port flag but no host flag, the shared H-T-T-P server defaulted to listening on all network interfaces using I-P-v-six wildcard colon-colon, with optional authentication middleware disabled. Any remote caller on the network or a browser tab using D-N-S rebinding could trigger run-command over Streamable H-T-T-P or S-S-E. Even worse, when upstream maintainers patched that default to loopback one-twenty-seven dot zero dot zero dot one, they never bumped the package version past one point two point four. Published N-P-M tarballs sharing that exact version still shipped the wildcard binding, making semver-only S-B-O-M checks report false green while endpoints stayed open.\n\nNever trust version numbers alone for supply-chain gates. Pin S-H-A two fifty-six artifact digests, enforce loopback binding or standard input-output transport, validate Origin and Host headers, and require mandatory bearer token authentication. Overnight, our lab built and verified an offline break-and-fix workbench in zero-dependency Python three point twelve. Across five scenarios and nine passing tests, teams can inspect unbumped package drift and replay both the exploit and fix safely.",
+      "idempotencyKey": "overnight-2026-12-28-mcp-http-unauth-binding-lab"
+    },
+    {
+      "rank": 2,
+      "slug": "dogwood-mcp-temporal-policy-lab",
+      "category": "ai_agents",
+      "topic": "AgentCore Dogwood Temporal Policy Compiler & MCP Guardrail Sandbox",
+      "jobId": "ex-my6pdjrz-pp92",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "blueprint",
+      "captions": "subtle",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Static allow-or-deny rules break down fast once autonomous agents execute multi-turn workflows across external tools.\n\nBetween December twenty-second and twenty-fifth, A-W-S launched an open-source coding-agent skill called writing-agentcore-policy alongside generally available third-party guardrails in Amazon Bedrock AgentCore. Under the hood sits Dogwood, an open-source temporal extension to the Cedar policy language built on metric first-order temporal logic. Instead of hand-coding fragile state machines, developers feed Model Context Protocol or Open-A-P-I tool schemas alongside plain-English compliance rules into the compiler. It translates time-aware constraints, including per-account rate limits, cumulative spending caps, or requiring a verification tool response within the past twenty-four hours, into verifiable temporal forbid policies. Just as important, the compiler cleanly isolates non-translatable rules and surfaces explicit assumptions, such as converting dollars to cents, so silent policy gaps never reach production. Paired with third-party prompt-injection guardrails that fail closed on errors or timeouts, unsafe tool calls get blocked immediately with deny audit spans.\n\nOur proposed vertical slice brings this workflow locally as a Dogwood Temporal Policy Compiler and Fail-Closed M-C-P Guardrail Sandbox. Running completely offline in mock mode with zero A-W-S credentials, builders can inspect translatable versus non-translatable splits, review surfaced unit assumptions, and step through multi-turn traces to verify rate limits and fail-closed four-oh-three denies.",
+      "idempotencyKey": "overnight-2026-12-28-dogwood-mcp-temporal-policy-lab"
+    },
+    {
+      "rank": 3,
+      "slug": "qrp-mcp-callflow-cbom-lab",
+      "category": "pqc",
+      "topic": "qrp-mcp v0.62.0: Call-Flow PQC Scanner & Provenance CBOM Inspector",
+      "jobId": "ex-my6pdjyl-km13",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "paper",
+      "captions": "pop",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "With Big Tech's accelerated twenty twenty-seven post-quantum deadlines approaching, naive keyword scanners are giving engineering teams dangerous false confidence.\n\nFacing March twenty twenty-seven key-exchange targets, teams need an accurate cryptographic inventory, yet simple grep tools and even recent A-I code scans warn they are not full inventories. Released December twenty-sixth under Apache two point zero with zero network calls, Q-R-P M-C-P version zero point sixty-two point zero closes those blind spots through call-flow verification. Naive scanners spot a passive label string mentioning M-L-KEM seven sixty-eight and falsely report hybrid post-quantum readiness. In contrast, Q-R-P M-C-P separates decorative offered strings from typed variables resolved across multiline cryptographic function calls. It also filters out inline test blocks and truncated key headers, then generates a Cyclone D-X Cryptographic Bill of Materials with explicit not-examined provenance explaining every skipped file.\n\nTo close your post-quantum blind spots today, replace keyword grep with call-flow cryptographic analysis, audit your unexamined coverage gaps, and prioritize migrating classical key exchange and signatures to FIPS two oh three M-L-KEM and FIPS two oh four M-L-D-S-A. Our proposed vertical slice builds an offline Call-Flow-Verified P-Q-C and Coverage-Aware C-B-O-M Workbench in mock mode, letting teams inspect coverage blind spots and compare naive false positives against verified remediation diffs locally.",
+      "idempotencyKey": "overnight-2026-12-28-qrp-mcp-callflow-cbom-lab"
+    }
+  ]
+}
