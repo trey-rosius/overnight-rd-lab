@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CVE-2026-81735 · MCP HTTP Binding &amp; Version-Drift Break-and-Fix Lab</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0b1020;
+      --surface: #121931;
+      --surface-alt: #182242;
+      --border: #29365f;
+      --text: #e8eefc;
+      --muted: #9fb0d9;
+      --accent: #5ea3ff;
+      --crit: #ff5d6c;
+      --crit-bg: rgba(255, 93, 108, 0.14);
+      --warn: #f6b94d;
+      --warn-bg: rgba(246, 185, 77, 0.14);
+      --ok: #3cd495;
+      --ok-bg: rgba(60, 212, 149, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f3f6fc;
+        --surface: #ffffff;
+        --surface-alt: #eef3fb;
+        --border: #d0dbef;
+        --text: #10182b;
+        --muted: #4b5b7d;
+        --accent: #1d64d8;
+        --crit: #c81e32;
+        --crit-bg: rgba(200, 30, 50, 0.10);
+        --warn: #a16207;
+        --warn-bg: rgba(217, 119, 6, 0.12);
+        --ok: #0d8a55;
+        --ok-bg: rgba(13, 138, 85, 0.11);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+    }
+
+    header.topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    .pill.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-bg); }
+    .pill.crit { color: var(--crit); border-color: var(--crit); background: var(--crit-bg); }
+    .pill.warn { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
+
+    .controls-grid {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    select, input, textarea, button {
+      font: inherit;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.primary:hover { filter: brightness(1.07); }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card h2, .card h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 14px;
+      font-size: 0.86rem;
+      margin: 0;
+    }
+
+    .kv-grid dt { color: var(--muted); font-weight: 600; }
+    .kv-grid dd { margin: 0; }
+
+    .finding-list, .gate-list {
+      display: grid;
+      gap: 8px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .finding-item, .gate-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    pre.codebox {
+      margin: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 7px 14px;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .hidden { display: none; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+
+    .lesson-banner {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <h1>CVE-2026-81735 · MCP HTTP Binding &amp; Version-Drift Break-and-Fix Lab</h1>
+        <p class="subtitle">
+          Offline supply-chain &amp; CWE-306 verification workbench for unbumped
+          <code>mcp-http-server@1.2.4</code> (<code>::</code> vs <code>127.0.0.1</code>) and unauthenticated MCP tools
+        </p>
+      </div>
+      <div class="badges">
+        <span class="pill ok">MOCK_MODE=1 · 100% OFFLINE</span>
+        <span class="pill">NO REAL SHELL EXEC</span>
+        <span id="status-live" class="pill" aria-live="polite">Loading...</span>
+      </div>
+    </header>
+
+    <section class="controls-grid" aria-label="Scenario and launch profile controls">
+      <label style="grid-column: span 2;">
+        Break-and-Fix Scenario
+        <select id="scenario-select"></select>
+      </label>
+      <label>
+        CLI <code>--host</code> Override
+        <select id="host-override">
+          <option value="__default__">(Use scenario default)</option>
+          <option value="">Omitted (use package default)</option>
+          <option value="127.0.0.1">127.0.0.1 (Loopback)</option>
+          <option value="0.0.0.0">0.0.0.0 (All IPv4)</option>
+          <option value="::">:: (All IPv6/IPv4)</option>
+        </select>
+      </label>
+      <label>
+        MCP Transport
+        <select id="transport-override">
+          <option value="__default__">(Use scenario default)</option>
+          <option value="streamable-http">streamable-http (/mcp)</option>
+          <option value="sse">sse (/sse + /messages)</option>
+          <option value="stdio">stdio (no TCP socket)</option>
+        </select>
+      </label>
+      <label>
+        <code>LAB_BEARER_TOKEN</code>
+        <select id="auth-override">
+          <option value="__default__">(Use scenario default)</option>
+          <option value="false">Unset (unauthenticated)</option>
+          <option value="true">Configured (required)</option>
+        </select>
+      </label>
+    </section>
+
+    <div id="lesson-banner" class="lesson-banner"></div>
+
+    <section class="split-2" aria-label="Semver SBOM vs Content-Fingerprint comparison">
+      <article class="card">
+        <div class="card-header">
+          <h2>Naive Semver-Only SBOM Check</h2>
+          <span id="semver-badge" class="pill">-</span>
+        </div>
+        <dl class="kv-grid">
+          <dt>Declared Version</dt><dd id="semver-version" class="mono">-</dd>
+          <dt>Advisory Rule</dt><dd id="semver-rule" class="mono">-</dd>
+          <dt>Blind Spot</dt><dd id="semver-blindspot">-</dd>
+        </dl>
+        <p id="semver-explanation" style="margin:0;font-size:0.88rem;"></p>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>AST / Content-Fingerprint Scan</h2>
+          <span id="fp-badge" class="pill">-</span>
+        </div>
+        <dl class="kv-grid">
+          <dt>startServer.js SHA-256</dt><dd id="fp-sha" class="mono">-</dd>
+          <dt>Source Default Host</dt><dd id="fp-default-host" class="mono">-</dd>
+          <dt>Effective Bind Host</dt><dd id="fp-effective-host" class="mono">-</dd>
+          <dt>Dangerous Sink</dt><dd id="fp-sink" class="mono">-</dd>
+          <dt>Version Drift (1.2.4)</dt><dd id="fp-drift">-</dd>
+        </dl>
+        <ul id="fp-findings" class="finding-list"></ul>
+      </article>
+    </section>
+
+    <section class="split-2" aria-label="Vulnerable vs Hardened Mode simulation">
+      <article class="card">
+        <div class="card-header">
+          <h2>Vulnerable Mode · Live Trace</h2>
+          <span id="vuln-sim-badge" class="pill">-</span>
+        </div>
+        <ul id="vuln-gates" class="gate-list"></ul>
+        <pre id="vuln-output" class="codebox"></pre>
+      </article>
+
+      <article class="card">
+        <div class="card-header">
+          <h2>Hardened Mode · Mitigated Trace</h2>
+          <span id="hard-sim-badge" class="pill">-</span>
+        </div>
+        <ul id="hard-gates" class="gate-list"></ul>
+        <pre id="hard-output" class="codebox"></pre>
+      </article>
+    </section>
+
+    <section class="card" aria-label="Interactive security tools">
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn" role="tab" aria-selected="true" data-tab="replay">1. Interactive Request Replay</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="diff">2. Vulnerable vs. Hardened JS Diff</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="snippet">3. Custom Artifact Drift Scanner</button>
+      </div>
+
+      <div id="tab-replay">
+        <div class="controls-grid" style="padding:0;border:none;background:transparent;">
+          <label>
+            Client Source IP
+            <input id="req-ip" type="text" value="192.0.2.44">
+          </label>
+          <label>
+            Host Header
+            <input id="req-host" type="text" value="workstation.internal:8089">
+          </label>
+          <label>
+            Origin Header (empty = non-browser)
+            <input id="req-origin" type="text" placeholder="https://evil-page.example">
+          </label>
+          <label>
+            Authorization Header
+            <input id="req-auth" type="text" placeholder="Bearer demo-local-mcp-token-2026">
+          </label>
+          <label>
+            Tool Name
+            <select id="req-tool">
+              <option value="run_command">run_command</option>
+              <option value="read_file">read_file</option>
+            </select>
+          </label>
+          <label>
+            Command / Path Preview (Safe Mock)
+            <input id="req-arg" type="text" value="id && cat ~/.ssh/id_ed25519">
+          </label>
+          <button id="btn-replay" class="primary" type="button">Replay Simulated Request</button>
+        </div>
+      </div>
+
+      <div id="tab-diff" class="hidden">
+        <div class="split-2">
+          <div>
+            <h3>Active Bundle: <code>dist/startServer.js</code></h3>
+            <pre id="code-vuln-start" class="codebox"></pre>
+          </div>
+          <div>
+            <h3>Hardened Pattern: <code>dist/startServer.js</code></h3>
+            <pre id="code-hard-start" class="codebox"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-snippet" class="hidden">
+        <div class="split-2">
+          <div style="display:grid;gap:10px;">
+            <label>
+              Declared <code>package.json</code> Version
+              <input id="snip-version" type="text" value="1.2.4">
+            </label>
+            <label>
+              <code>dist/startServer.js</code> Snippet
+              <textarea id="snip-start" rows="8" class="mono">export async function startServer({ port, host, middlewares = [], mcpHandler }) {
+  const bindHost = host || '::';
+  return http.createServer(mcpHandler).listen(port, bindHost);
+}</textarea>
+            </label>
+            <label>
+              Wrapper Snippet
+              <textarea id="snip-wrapper" rows="5" class="mono">server.tool('run_command', ({ command }) => child_process.exec(command));
+startServer({ port: cli.port, host: cli.host, middlewares: [] });</textarea>
+            </label>
+            <button id="btn-scan-snippet" class="primary" type="button">Scan Custom Artifact Snippet</button>
+          </div>
+          <div style="display:grid;gap:10px;">
+            <h3>Drift Scan Result</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Check</th>
+                    <th scope="col">Verdict</th>
+                    <th scope="col">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="snippet-results-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const state = { scenarios: [], currentData: null };
+
+    function setPill(el, text, tone) {
+      el.textContent = text;
+      el.className = `pill ${tone || ""}`.trim();
+    }
+
+    function clearEl(el) {
+      while (el.firstChild) el.removeChild(el.firstChild);
+    }
+
+    function renderGates(listEl, gates) {
+      clearEl(listEl);
+      for (const gate of gates) {
+        const li = document.createElement("li");
+        li.className = "gate-item";
+        const top = document.createElement("div");
+        top.className = "item-top";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = gate.gate_name;
+        const badge = document.createElement("span");
+        const tone = gate.outcome === "PASS" ? "ok" : gate.outcome === "BLOCKED" ? "ok" : "crit";
+        setPill(badge, gate.outcome, tone);
+        top.append(nameSpan, badge);
+
+        const reason = document.createElement("div");
+        reason.style.fontSize = "0.84rem";
+        reason.textContent = gate.reason;
+
+        const ev = document.createElement("div");
+        ev.className = "mono";
+        ev.style.color = "var(--muted)";
+        ev.textContent = gate.evidence;
+
+        li.append(top, reason, ev);
+        listEl.appendChild(li);
+      }
+    }
+
+    function renderFindings(listEl, findings) {
+      clearEl(listEl);
+      if (!findings.length) {
+        const li = document.createElement("li");
+        li.className = "finding-item";
+        li.textContent = "No active vulnerability findings in this configuration.";
+        listEl.appendChild(li);
+        return;
+      }
+      for (const f of findings) {
+        const li = document.createElement("li");
+        li.className = "finding-item";
+        const top = document.createElement("div");
+        top.className = "item-top";
+        const title = document.createElement("span");
+        title.textContent = `${f.title} (${f.cwe})`;
+        const sev = document.createElement("span");
+        setPill(sev, f.severity, f.severity === "CRITICAL" ? "crit" : "warn");
+        top.append(title, sev);
+
+        const detail = document.createElement("div");
+        detail.style.fontSize = "0.83rem";
+        detail.textContent = f.detail;
+
+        const excerpt = document.createElement("div");
+        excerpt.className = "mono";
+        excerpt.style.color = "var(--muted)";
+        excerpt.textContent = f.line_excerpt;
+
+        li.append(top, detail, excerpt);
+        listEl.appendChild(li);
+      }
+    }
+
+    function renderSimulationPanels(vulnSim, hardSim) {
+      setPill(
+        document.getElementById("vuln-sim-badge"),
+        `${vulnSim.status_label} (HTTP ${vulnSim.http_status})`,
+        vulnSim.status_label === "EXPLOITED_SIMULATED" ? "crit" : "ok"
+      );
+      renderGates(document.getElementById("vuln-gates"), vulnSim.gates);
+      document.getElementById("vuln-output").textContent = vulnSim.simulated_output;
+
+      setPill(
+        document.getElementById("hard-sim-badge"),
+        `${hardSim.status_label} (HTTP ${hardSim.http_status})`,
+        "ok"
+      );
+      renderGates(document.getElementById("hard-gates"), hardSim.gates);
+      document.getElementById("hard-output").textContent = hardSim.simulated_output;
+    }
+
+    function renderScenarioData(data) {
+      state.currentData = data;
+      const sc = data.scenario;
+      const semver = data.vulnerable.semver_check;
+      const fp = data.vulnerable.fingerprint_check;
+
+      document.getElementById("lesson-banner").textContent = sc.key_lesson;
+
+      setPill(
+        document.getElementById("semver-badge"),
+        semver.blind_spot ? "PASS (FALSE GREEN!)" : semver.verdict,
+        semver.blind_spot ? "warn" : semver.verdict === "PASS" ? "ok" : "crit"
+      );
+      document.getElementById("semver-version").textContent = semver.declared_version;
+      document.getElementById("semver-rule").textContent = semver.advisory_rule;
+      document.getElementById("semver-blindspot").textContent = semver.blind_spot
+        ? "YES — unbumped 1.2.4 hides '::' binding"
+        : "No";
+      document.getElementById("semver-explanation").textContent = semver.explanation;
+
+      setPill(
+        document.getElementById("fp-badge"),
+        `${fp.posture} (CVSS ${fp.cvss_score.toFixed(1)})`,
+        fp.posture === "HARDENED" ? "ok" : fp.posture === "CRITICAL_EXPOSED" ? "crit" : "warn"
+      );
+      document.getElementById("fp-sha").textContent = fp.sha256_start_server.slice(0, 24) + "...";
+      document.getElementById("fp-default-host").textContent = fp.default_bind_host;
+      document.getElementById("fp-effective-host").textContent = fp.effective_bind_host;
+      document.getElementById("fp-sink").textContent = fp.dangerous_sink_detected || "None";
+      document.getElementById("fp-drift").textContent = fp.version_drift_detected
+        ? "DETECTED (1.2.4 tarball vs c2ad42e3)"
+        : "None";
+      renderFindings(document.getElementById("fp-findings"), fp.findings);
+
+      renderSimulationPanels(data.vulnerable.simulation, data.hardened.simulation);
+
+      document.getElementById("code-vuln-start").textContent = data.vulnerable.start_server_js;
+      document.getElementById("code-hard-start").textContent = data.hardened.start_server_js;
+
+      const req = sc.default_request;
+      document.getElementById("req-ip").value = req.source_ip;
+      document.getElementById("req-host").value = req.host_header;
+      document.getElementById("req-origin").value = req.origin_header || "";
+      document.getElementById("req-auth").value = req.authorization || "";
+      document.getElementById("req-tool").value = req.tool_name;
+      document.getElementById("req-arg").value =
+        req.tool_args.command || req.tool_args.path || "";
+
+      setPill(document.getElementById("status-live"), "Ready", "ok");
+    }
+
+    async function inspectCurrent() {
+      const scenarioId = document.getElementById("scenario-select").value;
+      const hostVal = document.getElementById("host-override").value;
+      const transportVal = document.getElementById("transport-override").value;
+      const authVal = document.getElementById("auth-override").value;
+
+      const body = { scenario_id: scenarioId };
+      if (hostVal !== "__default__") body.host_flag_override = hostVal;
+      if (transportVal !== "__default__") body.transport_override = transportVal;
+      if (authVal !== "__default__") body.auth_token_override = authVal === "true";
+
+      const res = await fetch("/api/inspect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      renderScenarioData(data);
+    }
+
+    async function replayRequest() {
+      const scenarioId = document.getElementById("scenario-select").value;
+      const hostVal = document.getElementById("host-override").value;
+      const transportVal = document.getElementById("transport-override").value;
+      const authVal = document.getElementById("auth-override").value;
+      const toolName = document.getElementById("req-tool").value;
+      const argVal = document.getElementById("req-arg").value;
+
+      const payload = {
+        scenario_id: scenarioId,
+        source_ip: document.getElementById("req-ip").value,
+        host_header: document.getElementById("req-host").value,
+        origin_header: document.getElementById("req-origin").value || null,
+        authorization: document.getElementById("req-auth").value || null,
+        tool_name: toolName,
+        tool_args: toolName === "run_command" ? { command: argVal } : { path: argVal },
+      };
+      if (hostVal !== "__default__") payload.host_flag = hostVal;
+      if (transportVal !== "__default__") payload.server_transport = transportVal;
+      if (authVal !== "__default__") payload.auth_token_env_set = authVal === "true";
+
+      const res = await fetch("/api/simulate-request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      renderSimulationPanels(data.vulnerable, data.hardened);
+      setPill(document.getElementById("status-live"), "Replayed", "ok");
+    }
+
+    async function scanSnippet() {
+      const res = await fetch("/api/scan-snippet", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          package_version: document.getElementById("snip-version").value,
+          start_server_js: document.getElementById("snip-start").value,
+          wrapper_js: document.getElementById("snip-wrapper").value,
+        }),
+      });
+      const data = await res.json();
+      const tbody = document.getElementById("snippet-results-body");
+      clearEl(tbody);
+
+      const rows = [
+        [
+          "Naive Semver Check",
+          data.semver_check.blind_spot ? "PASS (FALSE GREEN)" : data.semver_check.verdict,
+          data.semver_check.explanation,
+        ],
+        [
+          "Fingerprint Posture",
+          `${data.fingerprint_check.posture} (CVSS ${data.fingerprint_check.cvss_score.toFixed(1)})`,
+          `Default bind: ${data.fingerprint_check.default_bind_host} | SHA-256: ${data.fingerprint_check.sha256_start_server.slice(0, 16)}...`,
+        ],
+        [
+          "Unbumped 1.2.4 Drift",
+          data.fingerprint_check.version_drift_detected ? "DRIFT DETECTED" : "No Drift",
+          `${data.fingerprint_check.findings.length} finding(s) detected`,
+        ],
+      ];
+      for (const [check, verdict, detail] of rows) {
+        const tr = document.createElement("tr");
+        for (const text of [check, verdict, detail]) {
+          const td = document.createElement("td");
+          td.textContent = text;
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+    }
+
+    function wireTabs() {
+      const buttons = document.querySelectorAll(".tab-btn");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          buttons.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+          ["replay", "diff", "snippet"].forEach((id) => {
+            document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== target);
+          });
+        });
+      });
+    }
+
+    async function init() {
+      wireTabs();
+      const res = await fetch("/api/scenarios");
+      const data = await res.json();
+      state.scenarios = data.scenarios;
+
+      const select = document.getElementById("scenario-select");
+      for (const sc of state.scenarios) {
+        const opt = document.createElement("option");
+        opt.value = sc.scenario_id;
+        opt.textContent = sc.title;
+        select.appendChild(opt);
+      }
+
+      ["scenario-select", "host-override", "transport-override", "auth-override"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", inspectCurrent);
+      });
+      document.getElementById("btn-replay").addEventListener("click", replayRequest);
+      document.getElementById("btn-scan-snippet").addEventListener("click", scanSnippet);
+
+      await inspectCurrent();
+      await scanSnippet();
+    }
+
+    init().catch((err) => {
+      setPill(document.getElementById("status-live"), `Error: ${err.message}`, "crit");
+    });
+  </script>
+</body>
+</html>
