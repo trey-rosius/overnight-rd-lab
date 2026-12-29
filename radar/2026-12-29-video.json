@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-29",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "pqc-mldsa-attestation-tls-probe-lab",
+      "category": "pqc",
+      "topic": "Post-Quantum Platform Migration: HKDF Key Repair, ML-DSA-65 & TLS X25519MLKEM768",
+      "jobId": "ex-my84mbmf-khb1",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "greenboard",
+      "captions": "lowerthird",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Layering post-quantum cryptography onto broken key management gives you security theater instead of real quantum readiness.\n\nA new migration audit of a deployed quantum-computing platform, arXiv paper twenty-six twelve point four one two two five, exposed three blind spots ahead of the NIST quantum transition. First, stored API keys were encrypted with A-E-S two fifty-six G-C-M using a key derived from a fixed, public thirty-two character J-W-T header string, meaning anyone reading a database row could decrypt secrets offline. Second, proof certificates passed inside base-sixty-four query strings could be forged in seconds. Third, while all six public endpoints negotiated hybrid X-twenty-five-fifty-nineteen M-L-KEM seven sixty-eight, the outbound edge runtime silently downgraded to classical X-twenty-five-fifty-nineteen, leaving backend traffic exposed to Harvest Now, Decrypt Later interception.\n\nThe fix replaces ad-hoc derivation with a Vault master key, H-K-D-F SHA two fifty-six per-user subkeys, and user-I-D associated authenticated data. Proof verification moves to FIPS two oh four M-L-D-S-A sixty-five signatures pinned under a well-known registry, paired with one-message T-L-S readiness probes.\n\nOvernight, our autonomous lab built and verified this P-Q-C Migration Workbench offline in Python. All ten unit tests and live smoke checks passed, letting builders replay the key exploit, reject forged proofs, and inspect genuine twelve-hundred-sixteen-byte hybrid handshakes locally.",
+      "idempotencyKey": "overnight-2026-12-29-pqc-mldsa-attestation-tls-probe-lab"
+    },
+    {
+      "rank": 2,
+      "slug": "ai-gateway-mcp-stdio-hardening-lab",
+      "category": "cybersecurity",
+      "topic": "AI Gateway & MCP Stdio RCE (CVE-2026-42271) + Master-Key Salt Leak Defense",
+      "jobId": "ex-my84md0a-8eye",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "terminal",
+      "captions": "pop",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Seven thousand seven hundred ninety-five exposed AI gateways just became prime targets in active attacks combining leaked master keys with M-C-P command injection.\n\nNew telemetry from Broadcom and Lupovis tracks live December exploitation matching C-V-E twenty twenty-six forty-two two seventy-one, rated eight point seven severity. Attackers targeted two compounding design flaws inside LiteLLM gateway deployments. First, environment and secrets harvesting exposed a single master key that doubled as the database encryption salt. With that one leaked value, attackers could decrypt the stored provider credentials table and mint an uncapped one-million-dollar virtual API key. Second, attackers probed the M-C-P connection test endpoint with a standard-I-O transport payload, turning a diagnostic route into remote command execution without proper admin separation.\n\nSecuring an AI gateway requires locking down both trust boundaries together. Remove standard-I-O from any remote connection-testing allowlist and enforce strict admin role-based access control on diagnostic routes. Never reuse a master secret as a database salt; instead, derive domain-separated keys through H-K-D-F and enforce hard virtual-key budget caps.\n\nOur proposed vertical slice brings this entire incident into a safe loopback sandbox on local host. Builders can replay synthetic benign requests in vulnerable mode, toggle patched transport allowlists and H-K-D-F key isolation, and verify both defenses offline.",
+      "idempotencyKey": "overnight-2026-12-29-ai-gateway-mcp-stdio-hardening-lab"
+    },
+    {
+      "rank": 3,
+      "slug": "pydantic-ai-deferred-mcp-replay-lab",
+      "category": "ai_agents",
+      "topic": "PydanticAI v2.85.0: Deferred MCP Skills & Durable Replay Debugger",
+      "jobId": "ex-my84md5u-j06r",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "educloud",
+      "captions": "karaoke",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Loading dozens of Model Context Protocol tool schemas upfront drains your agent's context window before the first reasoning step even starts.\n\nPydantic A-I version two point eight five solves context bloat and mid-run crashes together with deferred skill hydration and durable replay. Instead of stuffing every tool definition into the initial prompt, builders enable deferred loading on M-C-P servers and subagents. The agent discovers only lightweight skill metadata first, then lazily hydrates full instructions and tools only when a task actually requires them.\n\nJust as critical, durable execution gets smarter when capabilities load dynamically. Version two point eight five pairs keyed state-part snapshots covering context files, stale file tracking, and memory with deferred replay patches. If an agent crashes mid-flight after hydrating a skill, replay reconstructs the exact loaded capabilities deterministically without drifting. The release also adds strict user-error guards that block unattributed sampling system prompts on shared standard-I-O M-C-P connections.\n\nOur vertical slice idea turns this release into a local Deferred M-C-P Skill Loader and Durable Replay Debugger. Running completely offline in deterministic mock mode over a local skill registry, builders can compare eager versus deferred token budgets side by side, inject a simulated mid-run crash, and step through state-part recovery before shipping.",
+      "idempotencyKey": "overnight-2026-12-29-pydantic-ai-deferred-mcp-replay-lab"
+    }
+  ]
+}
