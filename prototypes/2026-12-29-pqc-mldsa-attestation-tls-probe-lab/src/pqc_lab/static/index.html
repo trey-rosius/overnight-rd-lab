@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>PQC Platform Migration Lab — arXiv:2612.41225</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a30;
+      --surface-2: #18233f;
+      --border: #2a3960;
+      --text: #e8eefc;
+      --muted: #9eb0d6;
+      --accent: #60a5fa;
+      --ok: #34d399;
+      --ok-bg: rgba(16, 185, 129, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --bad: #f87171;
+      --bad-bg: rgba(239, 68, 68, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .badge.ok { color: var(--ok); background: var(--ok-bg); border-color: rgba(52, 211, 153, 0.35); }
+    .badge.bad { color: var(--bad); background: var(--bad-bg); border-color: rgba(248, 113, 113, 0.35); }
+    .badge.warn { color: var(--warn); background: var(--warn-bg); border-color: rgba(251, 191, 36, 0.35); }
+
+    nav[role="tablist"] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 20px 0;
+    }
+    button[role="tab"] {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    button[role="tab"]:hover { color: var(--text); border-color: var(--accent); }
+    button[role="tab"][aria-selected="true"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35);
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    section[role="tabpanel"][hidden] { display: none; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.06rem;
+    }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 200px;
+      flex: 1 1 220px;
+    }
+    label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: rgba(96, 165, 250, 0.16);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(96, 165, 250, 0.28); }
+    .btn.danger {
+      border-color: rgba(248, 113, 113, 0.55);
+      background: var(--bad-bg);
+    }
+    .btn.warn {
+      border-color: rgba(251, 191, 36, 0.55);
+      background: var(--warn-bg);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    pre {
+      margin: 10px 0 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .kv-list {
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 6px 12px;
+      font-size: 0.88rem;
+      margin: 10px 0;
+    }
+    .kv-key { color: var(--muted); font-weight: 600; }
+    .kv-val { font-family: var(--mono); word-break: break-word; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .check-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.87rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>PQC Platform Migration Lab</h1>
+        <p class="subtitle">
+          Break-and-Fix Workbench for <strong>arXiv:2612.41225</strong>:
+          HKDF Key-Storage Repair, FIPS 204 ML-DSA-65 Attestation, and TLS <code>X25519MLKEM768</code> Probes
+        </p>
+      </div>
+      <div class="badges" aria-label="Runtime capabilities">
+        <span class="badge ok">MOCK_MODE=1 (100% Offline)</span>
+        <span class="badge">FIPS 204: ML-DSA-65</span>
+        <span class="badge">FIPS 203: X25519MLKEM768</span>
+      </div>
+    </header>
+
+    <nav role="tablist" aria-label="Workbench Modules">
+      <button role="tab" id="tab-storage" aria-selected="true" aria-controls="panel-storage">
+        1. Key-Storage Break &amp; Fix
+      </button>
+      <button role="tab" id="tab-attest" aria-selected="false" aria-controls="panel-attest">
+        2. ML-DSA-65 Attestation
+      </button>
+      <button role="tab" id="tab-probes" aria-selected="false" aria-controls="panel-probes">
+        3. TLS / SSH Readiness Probes
+      </button>
+      <button role="tab" id="tab-inventory" aria-selected="false" aria-controls="panel-inventory">
+        4. Asset Inventory (Table 1)
+      </button>
+    </nav>
+
+    <main>
+      <!-- Panel 1: Key Storage -->
+      <section role="tabpanel" id="panel-storage" aria-labelledby="tab-storage">
+        <div class="controls">
+          <div class="field">
+            <label for="ks-token">Synthetic API Token (plaintext)</label>
+            <input id="ks-token" type="text" value="demo-ibm-quantum-token-8f3c91a2" />
+          </div>
+          <div class="field">
+            <label for="ks-owner">Owner user_id</label>
+            <input id="ks-owner" type="text" value="usr_alice_019" />
+          </div>
+          <div class="field">
+            <label for="ks-attacker">Cross-Row Copy Target user_id</label>
+            <input id="ks-attacker" type="text" value="usr_bob_042" />
+          </div>
+          <button class="btn" id="ks-run-btn" type="button">Run Break &amp; Fix Audit</button>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3>v1 Vulnerable Schema <span class="badge bad">BROKEN (Public Prefix KDF)</span></h3>
+            <p class="muted">
+              Derives AES-256-GCM key via PBKDF2 over the first 32 chars of the HS256 service-role JWT
+              (<code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</code> — identical across projects).
+            </p>
+            <div id="ks-v1-summary" class="kv-list" aria-live="polite"></div>
+            <pre id="ks-v1-json"></pre>
+          </article>
+
+          <article class="card">
+            <h3>v2 Repaired Schema <span class="badge ok">HARDENED (Vault HKDF + AAD)</span></h3>
+            <p class="muted">
+              Uses a 256-bit random Vault master key, per-user HKDF-SHA-256 subkey, and binds
+              <code>user_id</code> as AES-GCM AAD so copied rows fail decryption.
+            </p>
+            <div id="ks-v2-summary" class="kv-list" aria-live="polite"></div>
+            <pre id="ks-v2-json"></pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- Panel 2: ML-DSA-65 Attestation -->
+      <section role="tabpanel" id="panel-attest" aria-labelledby="tab-attest" hidden>
+        <div class="card" style="margin-bottom: 16px;">
+          <h3>Interactive Attack &amp; Verification Scenarios (Real FIPS 204 ML-DSA-65)</h3>
+          <p class="muted">
+            Public key (1,952 bytes) is pinned at <code>/.well-known/sqll-pqc-keys.json</code> and
+            never read from the database. Signatures bind UTF-8 fixed-order facts with context
+            <code>sqll/quantum-proof/v1</code>.
+          </p>
+          <div class="btn-row">
+            <button class="btn" type="button" data-att-mode="valid">Verify Genuine Proof</button>
+            <button class="btn danger" type="button" data-att-mode="legacy_cert">
+              Replay Forged ?cert= Link
+            </button>
+            <button class="btn danger" type="button" data-att-mode="tamper_title">
+              Tamper Severity &rarr; "none"
+            </button>
+            <button class="btn warn" type="button" data-att-mode="cross_proof_replay">
+              Cross-Proof Replay (Mismatch proofId)
+            </button>
+            <button class="btn warn" type="button" data-att-mode="unpinned_key">
+              Sign with Unpinned Key
+            </button>
+            <button class="btn" type="button" data-att-mode="email_preview">
+              Test HTML-Escaped Email
+            </button>
+          </div>
+          <div id="att-banner" aria-live="polite"></div>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3>Verification Checklist &amp; Timing</h3>
+            <div id="att-checks"></div>
+            <pre id="att-verdict-json"></pre>
+          </article>
+          <article class="card">
+            <h3>Pinned .well-known Key &amp; Signed Facts</h3>
+            <div id="att-key-summary" class="kv-list"></div>
+            <pre id="att-facts-json"></pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- Panel 3: TLS / SSH Probes -->
+      <section role="tabpanel" id="panel-probes" aria-labelledby="tab-probes" hidden>
+        <div class="controls">
+          <div class="field">
+            <label for="probe-profile">Loopback Target Listener (127.0.0.1)</label>
+            <select id="probe-profile"></select>
+          </div>
+          <div class="field">
+            <label for="probe-offer">ClientHello Key-Share Offer Order</label>
+            <select id="probe-offer">
+              <option value="hybrids_only">ML-KEM Hybrids Only (1,216 B X25519MLKEM768 share)</option>
+              <option value="hybrid_then_x25519">Browser / Node 26: X25519MLKEM768 then X25519</option>
+              <option value="x25519_then_hybrid">Legacy Client Order: X25519 then X25519MLKEM768</option>
+              <option value="x25519_only">Open-Source Edge Runtime Outbound Gap: X25519 Only</option>
+            </select>
+          </div>
+          <button class="btn" id="probe-run-btn" type="button">Send Wire Probe</button>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <h3>TLS 1.3 Wire Probe Verdict <span id="probe-badge" class="badge">READY</span></h3>
+            <div id="probe-tls-summary" class="kv-list" aria-live="polite"></div>
+            <pre id="probe-tls-json"></pre>
+          </article>
+          <article class="card">
+            <h3>SSH KEXINIT &amp; Certificate Key Note</h3>
+            <div id="probe-ssh-summary" class="kv-list" aria-live="polite"></div>
+            <pre id="probe-ssh-json"></pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- Panel 4: Table 1 Inventory -->
+      <section role="tabpanel" id="panel-inventory" aria-labelledby="tab-inventory" hidden>
+        <article class="card">
+          <h3>Platform Cryptographic Asset Inventory (arXiv:2612.41225 Table 1)</h3>
+          <p class="muted">
+            Partial and measured migration view: which links the platform controls, which it
+            inherits from vendors, and what evidence supports each claim.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Asset</th>
+                  <th>Before (Oct 2026)</th>
+                  <th>After (Nov–Dec 2026)</th>
+                  <th>Controlled By</th>
+                  <th>Evidence &amp; Unknowns</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function activateTab(tabId) {
+      tabs.forEach((tab) => {
+        const active = tab.id === tabId;
+        tab.setAttribute('aria-selected', String(active));
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.getAttribute('aria-labelledby') !== tabId;
+      });
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activateTab(tab.id));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          const next = tabs[(idx + 1) % tabs.length];
+          next.focus();
+          activateTab(next.id);
+        } else if (e.key === 'ArrowLeft') {
+          const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+          prev.focus();
+          activateTab(prev.id);
+        }
+      });
+    });
+
+    function renderKV(container, rows) {
+      container.replaceChildren();
+      rows.forEach(([k, v]) => {
+        const kEl = document.createElement('div');
+        kEl.className = 'kv-key';
+        kEl.textContent = k;
+        const vEl = document.createElement('div');
+        vEl.className = 'kv-val';
+        vEl.textContent = String(v);
+        container.append(kEl, vEl);
+      });
+    }
+
+    function renderKeyStorage(data) {
+      const v1 = data.v1_vulnerable;
+      const v2 = data.v2_repaired;
+      renderKV(document.getElementById('ks-v1-summary'), [
+        ['Exploit Recovered', v1.offline_exploit.recovered ? 'YES (PLAINTEXT LEAKED)' : 'NO'],
+        ['Recovered Token', v1.offline_exploit.recovered_plaintext],
+        ['Vault Secret Needed', String(v1.offline_exploit.attacker_inputs.vault_secret_needed)],
+        ['JWT Prefix Used', v1.offline_exploit.attacker_inputs.jwt_prefix_used],
+      ]);
+      document.getElementById('ks-v1-json').textContent = JSON.stringify(v1, null, 2);
+
+      renderKV(document.getElementById('ks-v2-summary'), [
+        ['Offline Attack', v2.offline_attacker_attempt.recovered ? 'LEAKED' : 'BLOCKED (InvalidTag)'],
+        ['Legit Owner Decrypt', v2.legitimate_service_role_decrypt.ok ? 'PASS' : 'FAIL'],
+        ['Cross-Row Copy', v2.cross_user_row_copy_attempt.ok ? 'FAIL-OPEN' : 'BLOCKED (AAD Mismatch)'],
+        ['Grover Margin', `${v2.offline_attacker_attempt.grover_post_quantum_margin_bits}-bit`],
+      ]);
+      document.getElementById('ks-v2-json').textContent = JSON.stringify(v2, null, 2);
+    }
+
+    async function runKeyStorage() {
+      const res = await fetch('/api/key-storage/demo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          plaintext_token: document.getElementById('ks-token').value,
+          owner_user_id: document.getElementById('ks-owner').value,
+          attacker_target_user_id: document.getElementById('ks-attacker').value,
+        }),
+      });
+      renderKeyStorage(await res.json());
+    }
+
+    function renderAttestationResult(payload) {
+      const bannerEl = document.getElementById('att-banner');
+      bannerEl.replaceChildren();
+      const checksEl = document.getElementById('att-checks');
+      checksEl.replaceChildren();
+
+      if (payload.email_result) {
+        const er = payload.email_result;
+        const badge = document.createElement('span');
+        badge.className = `badge ${er.sent ? 'ok' : 'bad'}`;
+        badge.textContent = er.sent
+          ? 'EMAIL BUILT SAFELY (Owner Checked + ML-DSA Verified + HTML Escaped)'
+          : `EMAIL REJECTED (${er.status})`;
+        bannerEl.appendChild(badge);
+        document.getElementById('att-verdict-json').textContent = JSON.stringify(er, null, 2);
+        return;
+      }
+
+      const v = payload.verdict;
+      const badge = document.createElement('span');
+      badge.className = `badge ${v.verified ? 'ok' : 'bad'}`;
+      const latency = v.verifyLatencyMs !== undefined ? ` — ${v.verifyLatencyMs} ms` : '';
+      badge.textContent = `${v.banner}${latency}`;
+      bannerEl.appendChild(badge);
+
+      const reasonP = document.createElement('p');
+      reasonP.className = 'muted';
+      reasonP.textContent = v.reason;
+      bannerEl.appendChild(reasonP);
+
+      Object.entries(v.checks || {}).forEach(([name, ok]) => {
+        const row = document.createElement('div');
+        row.className = 'check-row';
+        const label = document.createElement('span');
+        label.textContent = name;
+        const state = document.createElement('span');
+        state.className = `badge ${ok ? 'ok' : 'bad'}`;
+        state.textContent = ok ? 'PASS' : 'FAIL';
+        row.append(label, state);
+        checksEl.appendChild(row);
+      });
+
+      document.getElementById('att-verdict-json').textContent = JSON.stringify(payload, null, 2);
+      if (v.parsedFacts) {
+        document.getElementById('att-facts-json').textContent = JSON.stringify(v.parsedFacts, null, 2);
+      }
+    }
+
+    async function runAttestationMode(mode) {
+      const res = await fetch('/api/attestation/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode }),
+      });
+      renderAttestationResult(await res.json());
+    }
+
+    function renderProbeResult(data) {
+      const tls = data.tls_probe;
+      const badge = document.getElementById('probe-badge');
+      const isHybrid = tls.warranted_verdict.startsWith('hybrid_');
+      badge.className = `badge ${isHybrid ? 'ok' : tls.conflation_bug_detected ? 'warn' : 'bad'}`;
+      badge.textContent = tls.warranted_verdict;
+
+      renderKV(document.getElementById('probe-tls-summary'), [
+        ['Loopback Target', data.loopback_endpoint],
+        ['ClientHello Bytes', `${data.client_offer.packet_bytes} B (${data.client_offer.offered_groups.join(', ')})`],
+        ['Wire Event', tls.wire_event],
+        ['Selected Group', tls.selected_group || 'None'],
+        ['Warranted Verdict', tls.warranted_verdict],
+        ['Naive Verdict', tls.naive_verdict + (tls.conflation_bug_detected ? ' (BUG: conflates TLS 1.2!)' : '')],
+        ['Probe Latency', `${tls.latency_ms} ms`],
+      ]);
+      document.getElementById('probe-tls-json').textContent = JSON.stringify(tls, null, 2);
+
+      const ssh = data.ssh_kexinit_probe;
+      renderKV(document.getElementById('probe-ssh-summary'), [
+        ['SSH Reachable', String(ssh.ssh_reachable)],
+        ['PQ KEX Advertised', ssh.pq_advertised ? 'YES' : 'NO'],
+        ['PQ Algorithms', (ssh.pq_kex_matches || []).join(', ') || 'None'],
+        ['TLS Certificate Note', data.certificate_note],
+      ]);
+      document.getElementById('probe-ssh-json').textContent = JSON.stringify(ssh, null, 2);
+    }
+
+    async function runProbe() {
+      const res = await fetch('/api/probes/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          profile_id: document.getElementById('probe-profile').value,
+          offer_mode: document.getElementById('probe-offer').value,
+        }),
+      });
+      renderProbeResult(await res.json());
+    }
+
+    function renderInventory(rows) {
+      const tbody = document.getElementById('inventory-tbody');
+      tbody.replaceChildren();
+      rows.forEach((item) => {
+        const tr = document.createElement('tr');
+        [item.asset, item.before, item.after, item.controlled_by, item.evidence].forEach((val) => {
+          const td = document.createElement('td');
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function bootstrap() {
+      const res = await fetch('/api/overview');
+      const data = await res.json();
+
+      renderKeyStorage(data.default_key_storage);
+
+      const key = data.well_known_keys.pinnedKeys[0];
+      renderKV(document.getElementById('att-key-summary'), [
+        ['Algorithm', key.algorithm],
+        ['Pinned Key ID', key.kid],
+        ['Public Key Size', `${key.publicKeyBytes} bytes`],
+        ['Signature Size', `${data.default_attestation.pqcAttestation.signatureBytes} bytes`],
+        ['Context String', key.context],
+        ['SHA-256 Fingerprint', `${key.sha256Fingerprint.slice(0, 32)}...`],
+      ]);
+      await runAttestationMode('valid');
+
+      const sel = document.getElementById('probe-profile');
+      sel.replaceChildren();
+      data.probe_profiles.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.label;
+        sel.appendChild(opt);
+      });
+      renderProbeResult(data.default_probe);
+      renderInventory(data.asset_inventory);
+    }
+
+    document.getElementById('ks-run-btn').addEventListener('click', runKeyStorage);
+    document.getElementById('probe-run-btn').addEventListener('click', runProbe);
+    document.querySelectorAll('[data-att-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => runAttestationMode(btn.getAttribute('data-att-mode')));
+    });
+
+    bootstrap();
+  </script>
+</body>
+</html>
