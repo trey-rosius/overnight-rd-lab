@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-30",
+  "generated_at": "2026-12-29T23:03:13Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.0,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "Post-Quantum OpenID Connect: ML-DSA Token Sizing, TCP IW10 & OSKAN JWK-Agility Lab",
+      "url": "https://arxiv.org/html/2612.40065v1",
+      "category": "pqc",
+      "score": 9.0,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.0,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "pqc-oidc-mldsa-oskan-lab",
+      "why_now": "Published Dec 23-24, 2026 (arXiv:2612.40065) with MIT-licensed benchmark code at github.com/fujie/oidc-pqc-bench (pushed Dec 29), this OIDF/Keio study proves byte size rather than CPU breaks Post-Quantum OpenID Connect: ML-DSA-65 ID Tokens (4,974 B) exceed the 4,096-byte RFC 6265 browser cookie cap, ML-DSA-65 cert chains (16.0 KB) exceed TCP IW10 (~14.6 KB, adding +150 ms mobile RTT), and fragile JWK Set parsers reject whole key sets when one unknown AKP/ML-DSA entry appears.",
+      "vertical_slice_idea": "Build a safe, local, offline Post-Quantum OIDC & JWK-Agility Workbench (Python + interactive web UI, MOCK_MODE=1 default) that simulates Authorization Code flows across ES256, RS256, ML-DSA-44, ML-DSA-44-ES256, and ML-DSA-65 + X25519MLKEM768, visualizes RFC 6265 4,096 B cookie and 14.6 KB TCP IW10 overflow cliffs, and toggles Fragile vs. OSKAN-Compliant JWK Set parsers against unknown AKP keys and Cache-Control key withdrawal."
+    },
+    {
+      "title": "Gmail-MCP-Server CVE-2026-161558: Attachment Path-Traversal Break-and-Fix Sandbox",
+      "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-161558",
+      "category": "cybersecurity",
+      "score": 8.9,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.5,
+        "leverage": 8.5,
+        "demoability": 9.0
+      },
+      "slug": "cve-2026-161558-mcp-path-traversal-lab",
+      "why_now": "Published on NVD Dec 29, 2026 (CVSS 4.0 8.7 High, CWE-22) with public fix commit 95071e76 on Gmail-MCP-Server, CVE-2026-161558 shows how an untrusted email attachment filename containing ../ sequences causes an AI agent's download_attachment MCP tool handler to write outside savePath and overwrite sensitive host files such as shell startup scripts.",
+      "vertical_slice_idea": "Build a safe, local, offline MCP File-Sink Path-Traversal Break-and-Fix Sandbox (127.0.0.1 loopback + ephemeral temp directory, MOCK_MODE=1) that replays synthetic malicious email attachment filenames (e.g. ../../.bashrc, encoded traversal, symlink escape) against a vulnerable path.join handler, then toggles patched basename + realpath boundary containment to verify rejection and audit logging."
+    },
+    {
+      "title": "NARA-Bench: Non-Adversarial Agent Safety Risk-Model Simulator (arXiv:2612.40619)",
+      "url": "https://arxiv.org/html/2612.40619v1",
+      "category": "ai_agents",
+      "score": 8.75,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 8.5,
+        "leverage": 9.0,
+        "demoability": 8.5
+      },
+      "slug": "nara-bench-agent-safety-simulator",
+      "why_now": "Released Dec 23, 2026 (arXiv:2612.40619) with Apache-2.0 code at github.com/inclusionAI/heraldsafety (pushed Dec 25), NARA-Bench formalizes non-adversarial Agent Safety—harms triggered under benign user intent without an attacker—across 6 causal risk models (Unachievable Goal, Myopical Execution, Vague Instruction, Preference Instruction, Spurious Correlation Memory, and Outdated Memory).",
+      "vertical_slice_idea": "Build a local Non-Adversarial Agent Safety Risk-Model Simulator (Python + interactive web UI, MOCK_MODE=1 default) that executes deterministic state-transition traces across all 6 NARA-Bench risk models, visualizes the Risk Trigger -> Inherent Failure -> Unsafe Action causal graph, and compares unguarded vs. pre-action safety-verification runs."
+    }
+  ]
+}
