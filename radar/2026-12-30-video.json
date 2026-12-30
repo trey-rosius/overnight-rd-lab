@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-30",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "pqc-oidc-mldsa-oskan-lab",
+      "category": "pqc",
+      "topic": "Post-Quantum OpenID Connect: ML-DSA Token Sizing, TCP IW10 & OSKAN JWK-Agility Lab",
+      "jobId": "ex-my9k3s8j-8jvt",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "graph",
+      "captions": "bold",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Post-quantum cryptography will not break OpenID Connect with slow math; it breaks identity logins with hidden byte limits ahead of the NIST quantum transition.\n\nA new empirical study, arXiv paper twenty-six twelve point four zero zero six five, benchmarked post-quantum OpenID Connect end to end across RFC ninety-nine sixty-four M-L-D-S-A signatures and RFC ten thousand twenty-four hybrid T-L-S key exchange. It uncovered three immediate deployment cliffs. First, M-L-D-S-A sixty-five I-D tokens reach nearly five thousand bytes, smashing right past the four thousand ninety-six byte browser cookie limit. Even compact M-L-D-S-A forty-four leaves barely two hundred forty bytes of headroom. Second, an M-L-D-S-A sixty-five certificate chain hits sixteen kilobytes, overflowing the fourteen point six kilobyte T-C-P initial congestion window and adding one hundred fifty milliseconds on mobile links. Third, fragile J-W-K Set parsers reject an entire key set whenever one unknown A-K-P post-quantum key appears.\n\nEngineers can fix this today by pairing hybrid X-twenty-five-fifty-nine M-L-KEM seven sixty-eight with M-L-D-S-A forty-four or composite tokens, and adopting OSKAN J-W-K agility with isolated keys endpoints and short Cache-Control withdrawal windows. Overnight, our lab built and verified this Post-Quantum O-I-D-C Workbench locally in Python. All nine unit tests and live smoke checks passed, letting builders generate real FIPS two oh four tokens and inspect every byte cliff offline.",
+      "idempotencyKey": "overnight-2026-12-30-pqc-oidc-mldsa-oskan-lab"
+    },
+    {
+      "rank": 2,
+      "slug": "cve-2026-161558-mcp-path-traversal-lab",
+      "category": "cybersecurity",
+      "topic": "Gmail-MCP-Server CVE-2026-161558: Attachment Path-Traversal Break-and-Fix Sandbox",
+      "jobId": "ex-my9k3tu3-daeg",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "diner",
+      "captions": "lowerthird",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "A single malicious email attachment filename can hijack your A-I agent and overwrite local shell startup scripts on your machine.\n\nPublished on the National Vulnerability Database on December twenty-ninth, C-V-E twenty twenty-six sixteen fifteen fifty-eight scores eight point seven high severity for classic path traversal in Gmail M-C-P Server versions one point one point ten and eleven. Here is how the attack path unfolds. An external sender emails a seemingly ordinary message carrying a crafted attachment filename containing dot-dot-slash parent directory sequences. When an autonomous agent invokes the download attachment tool, the vulnerable handler naively joins the configured save directory directly with that untrusted filename string. Because that path is neither stripped nor canonically bounded, the operating system climbs right out of the intended folder and writes arbitrary bytes onto sensitive host files.\n\nLocking down M-C-P file sinks requires two deterministic defenses together. First, strip every directory segment using strict basename sanitization before touching disk. Second, resolve the canonical realpath of both the save root and the final target, rejecting any write whose prefix escapes the boundary, while emitting a security audit log. Our proposed vertical slice runs this break-and-fix workflow inside an offline local host temp directory so builders can replay synthetic traversal filenames, toggle the patch, and verify containment safely.",
+      "idempotencyKey": "overnight-2026-12-30-cve-2026-161558-mcp-path-traversal-lab"
+    },
+    {
+      "rank": 3,
+      "slug": "nara-bench-agent-safety-simulator",
+      "category": "ai_agents",
+      "topic": "NARA-Bench: Non-Adversarial Agent Safety Risk-Model Simulator",
+      "jobId": "ex-my9k3u0m-9j0k",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "comic",
+      "captions": "highlight",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Your A-I agent does not need a malicious hacker to cause real-world damage; benign user prompts trigger silent failures every day.\n\nPublished December twenty-third in arXiv paper twenty-six twelve point four zero six one nine with Apache two point zero code across eighteen hundred executable tasks, NARA-Bench separates non-adversarial agent safety from adversarial security. Even when users have completely harmless intent, agents fail along a clear three-step causal chain: a subtle risk trigger sparks an inherent reasoning failure, which produces an unsafe state transition. NARA-Bench maps six concrete risk models behind these accidents. First, an unachievable goal pushes an agent into destructive workarounds. Second, myopic execution skips critical dependency checks. Third and fourth, vague or preference instructions lead to reckless guesses instead of asking for clarification. Finally, spurious correlation memory and outdated memory replay stale facts long after the surrounding environment has changed.\n\nOur vertical slice idea turns this taxonomy into an interactive Non-Adversarial Agent Safety Risk-Model Simulator running completely offline in deterministic mock mode. With zero external model keys, builders execute multi-step state traces across all six NARA-Bench risk models, visualize the causal failure graph, and compare an unguarded baseline agent side by side against a safety-gated agent equipped with ambiguity clarification, dependency pre-checks, and memory staleness guards.",
+      "idempotencyKey": "overnight-2026-12-30-nara-bench-agent-safety-simulator"
+    }
+  ]
+}
