@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Post-Quantum OIDC &amp; JWK-Agility Workbench</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-2: #18233f;
+      --border: #283659;
+      --text: #e8eefc;
+      --muted: #98a8cc;
+      --accent: #5fa8ff;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --fail: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --surface-2: #eef2f9;
+        --border: #d0d8e8;
+        --text: #111827;
+        --muted: #4b5563;
+        --accent: #1d4ed8;
+        --ok: #059669;
+        --warn: #b45309;
+        --fail: #dc2626;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    main {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+      display: grid;
+      gap: 18px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.38rem; letter-spacing: -0.01em; }
+    h2 { margin: 0 0 10px; font-size: 1.05rem; }
+    h3 { margin: 0 0 8px; font-size: 0.92rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin: 0; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .badge.ok { color: var(--ok); border-color: color-mix(in oklab, var(--ok) 45%, transparent); }
+    .badge.warn { color: var(--warn); border-color: color-mix(in oklab, var(--warn) 45%, transparent); }
+    .badge.fail { color: var(--fail); border-color: color-mix(in oklab, var(--fail) 45%, transparent); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); }
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    button.active {
+      background: color-mix(in oklab, var(--accent) 22%, var(--surface));
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 12px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    select, input[type="range"] {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font: inherit;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 22px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .verdict-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .cliff-box { margin-bottom: 14px; }
+    .cliff-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+    .bar-track {
+      position: relative;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+    .bar-fill.ok { background: var(--ok); }
+    .bar-fill.warn { background: var(--warn); }
+    .bar-fill.fail { background: var(--fail); }
+    .cap-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--text);
+      opacity: 0.85;
+    }
+    .cap-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .kpi .val { font-size: 1.12rem; font-weight: 700; font-family: var(--mono); }
+    .kpi .lbl { font-size: 0.76rem; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; }
+    code, pre {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+    }
+    pre {
+      margin: 8px 0 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Post-Quantum OIDC &amp; JWK-Agility Workbench</h1>
+      <p class="subtitle">
+        Interactive simulation of <code>arXiv:2612.40065v1</code>: RFC 9964 ML-DSA JWS sizing,
+        RFC 6265 cookies, RFC 10024 TLS IW10 cliffs &amp; OSKAN JWK Set resilience.
+      </p>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span id="crypto-badge" class="badge ok">Checking backend...</span>
+      <span class="badge">MOCK_MODE=1 Local</span>
+    </div>
+  </header>
+
+  <section class="card" aria-label="Configuration Controls">
+    <h3>1. Paper Configurations (Table 4) &amp; Custom Parameters</h3>
+    <div id="preset-buttons" class="presets"></div>
+    <div class="controls-grid">
+      <label class="field">
+        <span>OIDC Token Signature</span>
+        <select id="token_alg">
+          <option value="ES256">ES256 (Classical P-256)</option>
+          <option value="RS256">RS256 (Classical RSA-2048)</option>
+          <option value="ML-DSA-44" selected>ML-DSA-44 (RFC 9964)</option>
+          <option value="ML-DSA-44-ES256">ML-DSA-44-ES256 (Composite)</option>
+          <option value="ML-DSA-65">ML-DSA-65 (RFC 9964)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>TLS Certificate Chain (2-cert)</span>
+        <select id="tls_cert_alg">
+          <option value="ECDSA-P256" selected>ECDSA-P256 (~430 B/cert)</option>
+          <option value="ML-DSA-44">ML-DSA-44 (~4.0 KB/cert)</option>
+          <option value="ML-DSA-65">ML-DSA-65 (~5.6 KB/cert)</option>
+          <option value="ML-DSA-87">ML-DSA-87 (~7.8 KB/cert)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>TLS 1.3 Key Exchange</span>
+        <select id="tls_kex">
+          <option value="X25519">X25519 (Classical)</option>
+          <option value="X25519MLKEM768" selected>X25519MLKEM768 (RFC 10024)</option>
+          <option value="SecP256r1MLKEM768">SecP256r1MLKEM768 (RFC 10024)</option>
+          <option value="ML-KEM-768">ML-KEM-768 (Pure)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>WAN Link Profile</span>
+        <select id="wan_profile">
+          <option value="domestic">Domestic Fixed (20 ms, 100 Mbps)</option>
+          <option value="mobile" selected>Mobile LTE/5G (60 ms, 10 Mbps)</option>
+          <option value="intercontinental">Intercontinental (150 ms, 50 Mbps)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Back-Channel Connections</span>
+        <select id="connection_mode">
+          <option value="cold" selected>Cold (4 TLS Handshakes)</option>
+          <option value="pooled">Pooled (2 TLS Handshakes)</option>
+        </select>
+      </label>
+      <label class="checkbox-row">
+        <input id="include_scts" type="checkbox">
+        <span>Include 2x WebPKI SCTs (+4.9 KB on ML-DSA-44)</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="split-2">
+    <div class="card" aria-live="polite">
+      <h2>2. Wire-Size Cliffs (Size &gt; CPU)</h2>
+      <div class="verdict-banner">
+        <div>
+          <strong id="flow-verdict-label">...</strong>
+          <div id="flow-verdict-reason" class="subtitle"></div>
+        </div>
+        <span id="flow-verdict-badge" class="badge">...</span>
+      </div>
+
+      <div class="cliff-box">
+        <div class="cliff-head">
+          <span><strong>ID Token vs. RFC 6265 Browser Cookie Cap</strong></span>
+          <code id="cookie-bytes-label">-</code>
+        </div>
+        <div class="bar-track">
+          <div id="cookie-bar" class="bar-fill ok" style="width:0%"></div>
+          <div class="cap-marker" style="left:68.26%" title="4,096 B RFC 6265 limit"></div>
+        </div>
+        <div class="cap-label">
+          <span>0 B</span>
+          <span>RFC 6265 Cap: 4,096 B (scale max: 6,000 B)</span>
+        </div>
+      </div>
+
+      <div class="cliff-box">
+        <div class="cliff-head">
+          <span><strong>TLS Server First Flight vs. TCP IW10 (14.6 KB)</strong></span>
+          <code id="iw10-bytes-label">-</code>
+        </div>
+        <div class="bar-track">
+          <div id="iw10-bar" class="bar-fill ok" style="width:0%"></div>
+          <div class="cap-marker" style="left:60.83%" title="14,600 B TCP IW10 limit"></div>
+        </div>
+        <div class="cap-label">
+          <span>QUIC pre-val: 4.5 KB</span>
+          <span>TCP IW10: 14,600 B (scale max: 24,000 B)</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="flow-kpis"></div>
+    </div>
+
+    <div class="card">
+      <h2>3. Authorization Code Flow Trace (5 Hops)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hop</th>
+              <th>Layer</th>
+              <th>Bytes</th>
+              <th>Status / Notes</th>
+            </tr>
+          </thead>
+          <tbody id="trace-tbody"></tbody>
+        </table>
+      </div>
+      <h3 style="margin-top:14px;">Generated JWS &amp; JWK Artifact Preview</h3>
+      <pre id="jws-preview">Running simulation...</pre>
+    </div>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <h2>4. OSKAN JWK-Agility &amp; Cache-Control Key-Withdrawal Lab</h2>
+    <p class="subtitle" style="margin-bottom:12px;">
+      Reproduces the 6/28 fragile JWK Set parsers that crash on unknown <code>AKP</code> or
+      <code>GREASE</code> keys vs. OSKAN-compliant <code>keys_uri</code> isolation &amp; cache-bounded withdrawal.
+    </p>
+    <div class="controls-grid" style="margin-bottom:14px;">
+      <label class="field">
+        <span>RP JWK Set Parser</span>
+        <select id="parser_mode">
+          <option value="fragile">Fragile Parser (Rejects whole set on unknown kty)</option>
+          <option value="oskan" selected>OSKAN-Compliant (Ignores unknown + keys_uri)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Relying Party Profile</span>
+        <select id="rp_profile">
+          <option value="legacy_classical" selected>Legacy RP (RS256 + ES256 only)</option>
+          <option value="pqc_mldsa44">PQ-Ready RP (ML-DSA-44 + ES256 + RS256)</option>
+          <option value="pqc_full">Full PQ + Composite RP</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Verifier Cache Policy</span>
+        <select id="cache_policy">
+          <option value="ignore_cache_control_24h">Broken (Ignores Cache-Control, 24h)</option>
+          <option value="default_10m_ttl">Default JWT Lib (10-min hard TTL)</option>
+          <option value="oskan_cache_bounded_60s" selected>OSKAN Cache-Control (max-age=60)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Elapsed Since Key Withdrawal: <strong id="elapsed-label">120s</strong></span>
+        <input id="elapsed_sec" type="range" min="0" max="1200" step="30" value="120">
+      </label>
+      <label class="checkbox-row">
+        <input id="separate_keys_uri" type="checkbox" checked>
+        <span>Advertise separate OSKAN <code>keys_uri</code></span>
+      </label>
+      <label class="checkbox-row">
+        <input id="inject_grease_key" type="checkbox" checked>
+        <span>Inject unknown <code>GREASE</code> / <code>AKP</code> probe key</span>
+      </label>
+    </div>
+
+    <div class="split-2">
+      <div class="verdict-banner" style="margin-bottom:0;">
+        <div>
+          <strong id="oskan-parse-title">...</strong>
+          <div id="oskan-parse-detail" class="subtitle"></div>
+          <div id="oskan-negotiation-note" class="subtitle" style="margin-top:4px;"></div>
+        </div>
+        <span id="oskan-parse-badge" class="badge">...</span>
+      </div>
+      <div class="verdict-banner" style="margin-bottom:0;">
+        <div>
+          <strong id="withdrawal-title">...</strong>
+          <div id="withdrawal-detail" class="subtitle"></div>
+        </div>
+        <span id="withdrawal-badge" class="badge">...</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  const els = {
+    presetButtons: document.getElementById("preset-buttons"),
+    tokenAlg: document.getElementById("token_alg"),
+    tlsCertAlg: document.getElementById("tls_cert_alg"),
+    tlsKex: document.getElementById("tls_kex"),
+    wanProfile: document.getElementById("wan_profile"),
+    connectionMode: document.getElementById("connection_mode"),
+    includeScts: document.getElementById("include_scts"),
+    cryptoBadge: document.getElementById("crypto-badge"),
+    verdictLabel: document.getElementById("flow-verdict-label"),
+    verdictReason: document.getElementById("flow-verdict-reason"),
+    verdictBadge: document.getElementById("flow-verdict-badge"),
+    cookieBytesLabel: document.getElementById("cookie-bytes-label"),
+    cookieBar: document.getElementById("cookie-bar"),
+    iw10BytesLabel: document.getElementById("iw10-bytes-label"),
+    iw10Bar: document.getElementById("iw10-bar"),
+    flowKpis: document.getElementById("flow-kpis"),
+    traceTbody: document.getElementById("trace-tbody"),
+    jwsPreview: document.getElementById("jws-preview"),
+    parserMode: document.getElementById("parser_mode"),
+    rpProfile: document.getElementById("rp_profile"),
+    cachePolicy: document.getElementById("cache_policy"),
+    elapsedSec: document.getElementById("elapsed_sec"),
+    elapsedLabel: document.getElementById("elapsed-label"),
+    separateKeysUri: document.getElementById("separate_keys_uri"),
+    injectGreaseKey: document.getElementById("inject_grease_key"),
+    oskanTitle: document.getElementById("oskan-parse-title"),
+    oskanDetail: document.getElementById("oskan-parse-detail"),
+    oskanNote: document.getElementById("oskan-negotiation-note"),
+    oskanBadge: document.getElementById("oskan-parse-badge"),
+    withdrawalTitle: document.getElementById("withdrawal-title"),
+    withdrawalDetail: document.getElementById("withdrawal-detail"),
+    withdrawalBadge: document.getElementById("withdrawal-badge"),
+  };
+
+  let activePresetId = "E";
+
+  function statusClass(status) {
+    if (status === "PASS" || status === "OK" || status === "SAFE" || status === "WITHDRAWN_REJECTED_SAFE") {
+      return "ok";
+    }
+    if (status === "WARN_TIGHT_BUDGET" || status === "WARN" || status === "TIGHT_MARGIN") {
+      return "warn";
+    }
+    return "fail";
+  }
+
+  function addKpi(container, label, value) {
+    const box = document.createElement("div");
+    box.className = "kpi";
+    const v = document.createElement("div");
+    v.className = "val";
+    v.textContent = value;
+    const l = document.createElement("div");
+    l.className = "lbl";
+    l.textContent = label;
+    box.append(v, l);
+    container.appendChild(box);
+  }
+
+  async function loadInitial() {
+    const [healthRes, presetsRes] = await Promise.all([
+      fetch("/health").then((r) => r.json()),
+      fetch("/api/presets").then((r) => r.json()),
+    ]);
+
+    els.cryptoBadge.textContent = healthRes.has_mldsa
+      ? "FIPS 204 ML-DSA Active"
+      : "Deterministic Mock Crypto";
+    els.cryptoBadge.className = "badge " + (healthRes.has_mldsa ? "ok" : "warn");
+
+    els.presetButtons.replaceChildren();
+    presetsRes.presets.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = p.label;
+      btn.title = p.summary;
+      if (p.id === activePresetId) btn.classList.add("active");
+      btn.addEventListener("click", () => {
+        activePresetId = p.id;
+        els.tokenAlg.value = p.token_alg;
+        els.tlsCertAlg.value = p.tls_cert_alg;
+        els.tlsKex.value = p.tls_kex;
+        els.includeScts.checked = p.include_scts;
+        els.connectionMode.value = p.connection_mode;
+        Array.from(els.presetButtons.children).forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        simulateFlow();
+      });
+      els.presetButtons.appendChild(btn);
+    });
+  }
+
+  async function simulateFlow() {
+    const payload = {
+      token_alg: els.tokenAlg.value,
+      tls_cert_alg: els.tlsCertAlg.value,
+      tls_kex: els.tlsKex.value,
+      wan_profile: els.wanProfile.value,
+      connection_mode: els.connectionMode.value,
+      include_scts: els.includeScts.checked,
+    };
+    const data = await fetch("/api/simulate/flow", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }).then((r) => r.json());
+
+    const vClass = statusClass(data.verdict);
+    els.verdictLabel.textContent = `Deployment Verdict: ${data.verdict}`;
+    els.verdictReason.textContent = data.verdict_reason;
+    els.verdictBadge.textContent = data.verdict;
+    els.verdictBadge.className = "badge " + vClass;
+
+    const lim = data.token_flow.limits;
+    const cookiePct = Math.min(100, (lim.id_token_bytes / 6000) * 100);
+    els.cookieBytesLabel.textContent = `${lim.id_token_bytes} B (${lim.cookie_status})`;
+    els.cookieBar.style.width = `${cookiePct.toFixed(1)}%`;
+    els.cookieBar.className = "bar-fill " + statusClass(lim.cookie_status);
+
+    const tls = data.tls_wan;
+    const iwPct = Math.min(100, (tls.server_first_flight_bytes / 24000) * 100);
+    els.iw10BytesLabel.textContent = `${tls.server_first_flight_bytes} B (${tls.iw10_overflow ? "+1 RTT" : "Fits IW10"})`;
+    els.iw10Bar.style.width = `${iwPct.toFixed(1)}%`;
+    els.iw10Bar.className = "bar-fill " + (tls.iw10_overflow ? "fail" : (tls.quic_overflow ? "warn" : "ok"));
+
+    els.flowKpis.replaceChildren();
+    addKpi(els.flowKpis, "WAN Handshake Time", `${tls.wan_selected.total_ms} ms`);
+    addKpi(els.flowKpis, "Delta vs ES256/X25519", `${tls.wan_selected.delta_ms >= 0 ? "+" : ""}${tls.wan_selected.delta_ms} ms`);
+    addKpi(els.flowKpis, "Auth Header (Bearer)", `${lim.auth_header_bytes} B`);
+    addKpi(els.flowKpis, "OP 1-Core Cap (Ref)", `${data.token_flow.cpu_summary.op_single_core_logins_per_sec_ref}/s`);
+
+    els.traceTbody.replaceChildren();
+    data.trace_steps.forEach((step) => {
+      const tr = document.createElement("tr");
+      const tdHop = document.createElement("td");
+      tdHop.textContent = `${step.step}. ${step.hop}`;
+      const tdLayer = document.createElement("td");
+      tdLayer.textContent = step.layer;
+      const tdBytes = document.createElement("td");
+      const code = document.createElement("code");
+      code.textContent = `${step.wire_bytes} B`;
+      tdBytes.appendChild(code);
+      const tdNote = document.createElement("td");
+      const b = document.createElement("span");
+      b.className = "badge " + statusClass(step.status);
+      b.textContent = step.status;
+      tdNote.appendChild(b);
+      tdNote.appendChild(document.createTextNode(" " + step.note));
+      tr.append(tdHop, tdLayer, tdBytes, tdNote);
+      els.traceTbody.appendChild(tr);
+    });
+
+    const idTok = data.token_flow.tokens[0];
+    els.jwsPreview.textContent =
+      `Backend: ${data.token_flow.backend}\n` +
+      `ID Token (${idTok.total_bytes} B = header ${idTok.header_bytes} + payload ${idTok.payload_bytes} + sig ${idTok.signature_bytes}):\n` +
+      `${idTok.preview}\n` +
+      `Local CPU: sign=${idTok.sign_us_local} us, verify=${idTok.verify_us_local} us | JWK size=${data.token_flow.jwk_bytes} B`;
+  }
+
+  async function simulateOskan() {
+    const elapsed = Number(els.elapsedSec.value);
+    els.elapsedLabel.textContent = `${elapsed}s`;
+
+    const data = await fetch("/api/simulate/oskan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        parser_mode: els.parserMode.value,
+        rp_profile: els.rpProfile.value,
+        cache_policy: els.cachePolicy.value,
+        separate_keys_uri: els.separateKeysUri.checked,
+        inject_akp_key: true,
+        inject_grease_key: els.injectGreaseKey.checked,
+        elapsed_since_withdrawal_sec: elapsed,
+      }),
+    }).then((r) => r.json());
+
+    const ok = data.parse_status === "OK";
+    els.oskanBadge.textContent = data.parse_status;
+    els.oskanBadge.className = "badge " + (ok ? "ok" : "fail");
+    els.oskanTitle.textContent = ok
+      ? `Parsed ${data.accepted_keys.length} key(s) from ${data.target_uri} (skipped ${data.skipped_keys.length})`
+      : `Parser Crashed on ${data.target_uri}`;
+    els.oskanDetail.textContent = data.fatal_error || `Negotiated alg: ${data.negotiated_alg}`;
+    els.oskanNote.textContent = data.negotiation_note;
+
+    const w = data.withdrawal_audit;
+    els.withdrawalBadge.textContent = w.status;
+    els.withdrawalBadge.className = "badge " + statusClass(w.status);
+    els.withdrawalTitle.textContent = w.still_accepts_withdrawn
+      ? `Withdrawn Key STILL ACCEPTED (TTL ${w.effective_ttl_sec}s > ${w.elapsed_since_withdrawal_sec}s)`
+      : `Withdrawn Key Rejected (TTL ${w.effective_ttl_sec}s <= ${w.elapsed_since_withdrawal_sec}s)`;
+    els.withdrawalDetail.textContent =
+      `Cache policy: ${w.policy_label} | JWK Set: ${w.jwk_set_bytes} B | ` +
+      `Refetch traffic (1k RPs): ${w.hourly_bandwidth_kb_1k_rps} KB/hr`;
+  }
+
+  [els.tokenAlg, els.tlsCertAlg, els.tlsKex, els.wanProfile, els.connectionMode, els.includeScts]
+    .forEach((el) => el.addEventListener("change", () => {
+      activePresetId = "";
+      Array.from(els.presetButtons.children).forEach((b) => b.classList.remove("active"));
+      simulateFlow();
+    }));
+
+  [els.parserMode, els.rpProfile, els.cachePolicy, els.elapsedSec, els.separateKeysUri, els.injectGreaseKey]
+    .forEach((el) => el.addEventListener("input", simulateOskan));
+
+  loadInitial().then(() => {
+    simulateFlow();
+    simulateOskan();
+  });
+</script>
+</body>
+</html>
