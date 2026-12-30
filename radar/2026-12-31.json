@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-31",
+  "generated_at": "2026-12-30T23:03:46Z",
+  "rubric_version": "1.1",
+  "build_gate": 8.0,
+  "top_score": 9.0,
+  "qualifies_for_build": true,
+  "opportunities": [
+    {
+      "title": "CycloneDX v13.12 CBOM: Entry-Point Call-Path & PQC Config-vs-Code Triage Workbench",
+      "url": "https://github.com/cdxgen/cdxgen/releases/tag/v13.12.0",
+      "category": "pqc",
+      "score": 9.0,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 9.0,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "cdxgen-pqc-cbom-triage-workbench",
+      "why_now": "Released Dec 24, 2026 (with v12.9.4 maintenance follow-up Dec 30, 2026), cdxgen v13.12.0 upgrades CycloneDX 1.7 CBOM generation to trace HTTP entry-point call paths to cryptographic calls, classify whether classical/PQC algorithms are hardcoded vs. config-driven across 8 languages and 7 proxy/TLS configs (nginx, Envoy, Istio, OpenSSL, HAProxy, OpenVPN, Apache), and block private-package name leaks via --internal-package-policy strict—just 74 days before Chrome/Edge/Safari distrust P-256 CA chains on March 15, 2027 (Pre-Q-Day Watch, Dec 30, 2026).",
+      "vertical_slice_idea": "Build a safe, local, offline PQC CBOM Entry-Point & Config-vs-Code Triage Workbench (MOCK_MODE=1 default) with a Python CycloneDX 1.7 scanner/analyzer and interactive web UI. Users scan a local multi-service fixture repo (Python/Go/JS handlers, nginx/Envoy configs, Kubernetes TLS Secret YAML), inspect the Route -> Crypto Call -> Algorithm Risk graph, filter CONFIG_FLIP vs. CODE_REFACTOR findings and P-256 CA / classical key-exchange exposures, test --internal-package-policy strict dependency-confusion guards, and verify a before/after PQC remediation diff."
+    },
+    {
+      "title": "Nu.Validator CVE-2026-161211 (W3C Breach): Untrusted-Schema & XSLT Extension Break-and-Fix Sandbox",
+      "url": "https://github.com/validator/validator/security/advisories/GHSA-h42g-x9f9-rgvr",
+      "category": "cybersecurity",
+      "score": 8.9,
+      "breakdown": {
+        "novelty": 8.5,
+        "buildability": 9.5,
+        "leverage": 8.5,
+        "demoability": 9.0
+      },
+      "slug": "cve-2026-161211-schema-rce-sandbox",
+      "why_now": "Added to the CISA KEV Catalog on Dec 29, 2026 (BOD 26-04 patching deadline Jan 1, 2027) after actively compromising W3C internal infrastructure on Dec 19-20 (and a secondary intrusion Dec 26), CVE-2026-161211 (CVSS 9.8 Critical, CWE-73/CWE-94, GHSA-h42g-x9f9-rgvr) lets unauthenticated requests pass arbitrary schema or preset URLs (including data: URIs in multipart POST bodies invisible to typical access logs) into Saxon XSLT reflexive Java extensions and unparsed-text() file reads—remediated in Nu Html Checker 26.12.22 (commit cf8fa88) by locking schema resolution strictly to startup-preloaded presets.",
+      "vertical_slice_idea": "Build a safe, 100% offline Untrusted-Schema & XSLT Extension Break-and-Fix Sandbox (127.0.0.1 loopback + ephemeral TemporaryDirectory, MOCK_MODE=1). Users replay benign synthetic schema/preset requests (query parameters, multipart/form-data POST bodies, data: URI Schematron stubs, and local-file read probes) against Vulnerable Mode (dynamic URL resolution + simulated reflexive extension sink + unrestricted unparsed-text resolver) vs. Patched Mode (26.12.22 startup preset allowlist + external schema/XSLT resolution disabled + reverse-proxy WAF rule preview), with an interactive request-trace and access-log blind-spot inspector."
+    },
+    {
+      "title": "SWE-Xplorer: Iterative Tree-Search & Cross-Path Reconciliation Agent Workbench (arXiv:2612.44936)",
+      "url": "https://arxiv.org/abs/2612.44936",
+      "category": "ai_agents",
+      "score": 8.85,
+      "breakdown": {
+        "novelty": 9.0,
+        "buildability": 8.5,
+        "leverage": 9.0,
+        "demoability": 9.0
+      },
+      "slug": "swe-xplorer-tree-reconcile-bench",
+      "why_now": "Published Dec 27-30, 2026 (arXiv:2612.44936, Hugging Face Daily Papers Dec 30) with MIT-licensed Python 3.12+ code at github.com/kagnlp/SWE-Xplorer (pushed Dec 30, 2026), SWE-Xplorer improves coding-agent repair accuracy from 54.6% to 61.4% on SWE-bench Verified while cutting reported API cost by 64.9% and runtime by 32.2% vs. SWE-Search by reconciling complementary evidence across paths sharing the same Git code state before pruning and selecting patches via a recursive tournament—directly relevant to Kaggle's $400K Agent Harness competition closing Jan 5, 2027.",
+      "vertical_slice_idea": "Build an interactive SWE-Xplorer Iterative Tree-Search & Cross-Path Reconciliation Visualizer (MOCK_MODE=1 default) over local mini-repo bug fixtures with real pytest verification. Users compare a Single-Trajectory Baseline against SWE-Xplorer across search iterations, inspect path-level action rewards (read, search, edit, test, submit), watch complementary findings merge across shared Git states prior to pruning, and step through the final recursive tournament bracket that picks the verified patch."
+    }
+  ]
+}
