@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-31",
+  "videos": [
+    {
+      "rank": 1,
+      "slug": "cdxgen-pqc-cbom-triage-workbench",
+      "category": "pqc",
+      "topic": "CycloneDX v13.12 CBOM: Entry-Point Call-Path & PQC Config-vs-Code Triage",
+      "jobId": "ex-myazhwcg-33s2",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "diner",
+      "captions": "bold",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Chrome, Edge, and Safari will distrust P two fifty-six certificate authority chains in just seventy-four days, leaving nearly one in five tracked sites exposed.\n\nMost teams stall on post-quantum cryptography migrations because ordinary dependency scanners cannot tell which weak ciphers sit behind live public routes, or whether fixing them needs a quick config tweak or a full code rewrite.\n\nC-D-X-gen version thirteen point twelve closes that blind spot with upgraded Cyclone D-X one point seven cryptography bills of materials. It inspects eight programming languages and seven infrastructure proxy layers, including nginx, Envoy, Istio, HAProxy, OpenVPN, Apache, and OpenSSL, tracing every H-T-T-P entry route directly to its underlying cryptographic call. Even better, it separates fast config flips from hardcoded application refactors, and adds a strict internal package policy flag so private package names never leak out to public registries during scans.\n\nOvernight, our autonomous lab built and verified a local Cyclone D-X C-B-O-M Triage Workbench in zero-dependency Python three point twelve. Running completely offline in mock mode, it maps route-to-cipher call paths across Python, Go, JavaScript, and Kubernetes secrets, blocks internal package egress under strict policy, and verifies a before-and-after diff to hybrid M-L-KEM key exchange and T-L-S one point three that lifts readiness from twelve point five percent to one hundred percent across nine passing tests.",
+      "idempotencyKey": "overnight-2026-12-31-cdxgen-pqc-cbom-triage-workbench"
+    },
+    {
+      "rank": 2,
+      "slug": "cve-2026-161211-schema-rce-sandbox",
+      "category": "cybersecurity",
+      "topic": "Nu.Validator CVE-2026-161211: Untrusted-Schema XSLT RCE & W3C Breach Breakdown",
+      "jobId": "ex-myazhxrd-0kz2",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "chalkboard",
+      "captions": "bold",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "A critical zero-day added to the CISA Known Exploited Vulnerabilities catalog with a January first patching deadline just compromised W-three-C internal infrastructure.\n\nTracked as C-V-E twenty twenty-six sixteen twelve eleven with a nine point eight severity score, this flaw hits Nu Html Checker versions before twenty-six point twelve point twenty-two. Here is how the attack path unfolds. Unauthenticated requests pass arbitrary schema or preset addresses directly into the verifier transaction resolver, including inline data payloads hidden inside multipart POST bodies that standard H-T-T-P access logs completely miss. When validating Schematron rules, the server compiles them into X-S-L-T using a bundled Saxon nine point one engine. Because Java reflexive extension calls stay enabled and file-reading functions bypass safe resolvers, routine markup validation turns into arbitrary local file reads and remote code execution.\n\nTo fix this today, upgrade immediately to Nu Html Checker twenty-six point twelve point twenty-two, which locks schema loading strictly to startup-preloaded presets and removes Saxon X-S-L-T processing completely. Also inspect multipart POST traffic and add web application firewall rules blocking untrusted schema or preset parameters. Our proposed offline break-and-fix sandbox replays benign synthetic probes safely on local loopback so defenders can compare vulnerable versus patched modes and uncover POST-body log blind spots.",
+      "idempotencyKey": "overnight-2026-12-31-cve-2026-161211-schema-rce-sandbox"
+    },
+    {
+      "rank": 3,
+      "slug": "swe-xplorer-tree-reconcile-bench",
+      "category": "ai_agents",
+      "topic": "SWE-Xplorer: Iterative Tree-Search & Cross-Path Reconciliation for Coding Agents",
+      "jobId": "ex-myazhxxb-wqf8",
+      "status": "queued",
+      "format": "9:16",
+      "theme": "paper",
+      "captions": "marker",
+      "studioUrl": "https://studio.educloud.academy",
+      "script": "Single-trajectory coding agents waste API budget in tunnel vision, while a new open-source tree-search framework boosts fix accuracy to sixty-one point four percent at sixty-four point nine percent lower cost.\n\nPublished on arXiv with M-I-T licensed Python three point twelve code, SWE-Xplorer replaces linear retry loops with iterative tree search and cross-path reconciliation built on mini-SWE-agent and Git state restoration. Most tree-search harnesses evaluate every candidate branch in isolation, repeating failed explorations and discarding partial clues when pruning. Instead, SWE-Xplorer scores discrete actions like read, search, edit, test, and submit, then reconciles complementary discoveries across sibling trajectories that share the exact same Git code state before any pruning happens. Finally, a recursive head-to-head tournament selects the strongest verified patch, cutting total runtime by thirty-two point two percent compared to standard SWE-Search, right in time for Kaggle's four hundred thousand dollar Agent Harness competition.\n\nOur vertical slice idea brings SWE-Xplorer to any local laptop through an interactive Iterative Tree-Search and Cross-Path Reconciliation Visualizer. Running deterministically in mock mode over local repository bug fixtures with real pytest verification, builders can toggle single-trajectory versus tree-search execution, watch sibling discoveries merge at shared Git checkpoints, and step through the tournament bracket without external keys.",
+      "idempotencyKey": "overnight-2026-12-31-swe-xplorer-tree-reconcile-bench"
+    }
+  ]
+}
