@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CycloneDX 1.7 CBOM — PQC Entry-Point & Config-vs-Code Triage Workbench</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-elevated: #172033;
+      --border: #26324a;
+      --text: #e6edf7;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --critical: #fb7185;
+      --critical-soft: rgba(251, 113, 133, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --safe: #34d399;
+      --safe-soft: rgba(52, 211, 153, 0.14);
+      --purple: #c084fc;
+      --purple-soft: rgba(192, 132, 252, 0.14);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at top right, #131d33 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+      display: grid;
+      gap: 18px;
+    }
+
+    header.topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.22rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    button:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    button[aria-pressed="true"] {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    button.btn-primary {
+      background: var(--accent);
+      color: #06121f;
+      border-color: var(--accent);
+    }
+    button.btn-primary:hover { filter: brightness(1.08); background: var(--accent); color: #06121f; }
+
+    button.btn-outline {
+      border-color: var(--border);
+      color: var(--text);
+      background: var(--surface-elevated);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .kpi-value {
+      margin-top: 6px;
+      font-size: 1.65rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .b-critical { background: var(--critical-soft); color: var(--critical); border: 1px solid rgba(251, 113, 133, 0.3); }
+    .b-high { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.3); }
+    .b-safe { background: var(--safe-soft); color: var(--safe); border: 1px solid rgba(52, 211, 153, 0.3); }
+    .b-config { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .b-code { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(192, 132, 252, 0.3); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .callgraph-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .callpath-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 120ms ease;
+    }
+
+    .callpath-row:hover, .callpath-row.selected {
+      border-color: var(--accent);
+    }
+
+    .node-chip {
+      font-family: var(--mono);
+      font-size: 0.77rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      color: var(--text);
+    }
+
+    .arrow { color: var(--muted); font-size: 0.85rem; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-elevated);
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.06); }
+    tbody tr.selected { background: rgba(56, 189, 248, 0.12); }
+
+    .mono { font-family: var(--mono); }
+
+    .code-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    .code-line {
+      display: flex;
+      gap: 12px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: pre;
+    }
+
+    .code-line.hit {
+      background: rgba(251, 113, 133, 0.16);
+      border-left: 3px solid var(--critical);
+    }
+
+    .code-line.hit-safe {
+      background: rgba(52, 211, 153, 0.15);
+      border-left: 3px solid var(--safe);
+    }
+
+    .ln { color: var(--muted); min-width: 26px; text-align: right; user-select: none; }
+
+    .diff-pre {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      max-height: 260px;
+      overflow-y: auto;
+      white-space: pre;
+    }
+
+    .inspector-meta {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    dialog#cbomDialog {
+      width: min(920px, 94vw);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    dialog#cbomDialog::backdrop {
+      background: rgba(4, 7, 15, 0.75);
+      backdrop-filter: blur(4px);
+    }
+
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>CycloneDX 1.7 CBOM — Entry-Point Call-Path &amp; PQC Triage Workbench</h1>
+        <p>cdxgen v13.12.0 vertical slice · Entry-Route → Crypto Call tracing · Config-vs-Code triage · Internal Package Policy Guard</p>
+      </div>
+      <div class="controls">
+        <div class="seg-group" role="group" aria-label="Workspace State">
+          <button type="button" id="btnBaseline" aria-pressed="true">Baseline Repo</button>
+          <button type="button" id="btnPatched" aria-pressed="false">PQC Remediated</button>
+        </div>
+        <div class="seg-group" role="group" aria-label="Internal Package Policy">
+          <button type="button" id="btnPolicyStrict" aria-pressed="true">--internal-package-policy strict</button>
+          <button type="button" id="btnPolicyPermissive" aria-pressed="false">permissive</button>
+        </div>
+        <button type="button" id="btnOpenCbom" class="btn-outline">Inspect CycloneDX 1.7 JSON</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Triage Summary Metrics">
+      <div class="kpi">
+        <div class="kpi-label">PQC Readiness</div>
+        <div class="kpi-value" id="kpiReadiness">--%</div>
+        <div class="kpi-sub" id="kpiReadinessSub">Loading scan...</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">P-256 CA Distrust Cutoff</div>
+        <div class="kpi-value" id="kpiP256">--</div>
+        <div class="kpi-sub" id="kpiP256Sub">March 15, 2027 browser deadline</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Config-Flip vs Code-Refactor</div>
+        <div class="kpi-value" id="kpiSplit">-- / --</div>
+        <div class="kpi-sub">Proxy/ENV flips vs AST/source refactors</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Internal Package Egress</div>
+        <div class="kpi-value" id="kpiPolicy">--</div>
+        <div class="kpi-sub" id="kpiPolicySub">Checking manifests...</div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="HTTP Entry-Point Call-Path Graph">
+      <div class="panel-header">
+        <h2>HTTP Entry-Point → Crypto Call-Path Graph</h2>
+        <div class="seg-group" role="group" aria-label="Filter Findings">
+          <button type="button" class="filter-btn" data-filter="ALL" aria-pressed="true">All</button>
+          <button type="button" class="filter-btn" data-filter="CONFIG_FLIP" aria-pressed="false">CONFIG_FLIP</button>
+          <button type="button" class="filter-btn" data-filter="CODE_REFACTOR" aria-pressed="false">CODE_REFACTOR</button>
+          <button type="button" class="filter-btn" data-filter="P256" aria-pressed="false">P-256 Distrust</button>
+          <button type="button" class="filter-btn" data-filter="SAFE" aria-pressed="false">SAFE</button>
+        </div>
+      </div>
+      <div class="callgraph-list" id="callgraphList"></div>
+    </section>
+
+    <div class="split-grid">
+      <section class="panel" aria-label="Cryptographic Findings Triage Table">
+        <div class="panel-header">
+          <h2>Cryptographic Assets &amp; Triage Queue</h2>
+          <span class="muted" id="queueCount" style="font-size:0.82rem;">0 assets</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Severity</th>
+                <th>Service / Entry Route</th>
+                <th>Algorithm</th>
+                <th>Triage Kind</th>
+                <th>P-256</th>
+              </tr>
+            </thead>
+            <tbody id="findingsBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Evidence Source and Config Inspector">
+        <div class="panel-header">
+          <h2>Source &amp; Evidence Inspector</h2>
+          <span class="mono muted" id="inspectorFile" style="font-size:0.78rem;">Select an asset</span>
+        </div>
+        <div class="inspector-meta" id="inspectorMeta"></div>
+        <div class="code-box" id="sourceBox"></div>
+      </section>
+    </div>
+
+    <div class="two-col">
+      <section class="panel" aria-label="Before and After PQC Remediation Diff">
+        <div class="panel-header">
+          <h2>Before / After PQC Remediation Diff &amp; Re-Scan</h2>
+          <div class="controls">
+            <div class="seg-group" role="group" aria-label="Diff Scope">
+              <button type="button" class="diff-scope-btn" data-scope="all" aria-pressed="true">All Fixes</button>
+              <button type="button" class="diff-scope-btn" data-scope="config_only" aria-pressed="false">Config-Flip Only</button>
+              <button type="button" class="diff-scope-btn" data-scope="code_only" aria-pressed="false">Code-Refactor Only</button>
+            </div>
+            <button type="button" id="btnApplyPreview" class="btn-primary">Preview Diff</button>
+          </div>
+        </div>
+        <p class="muted" id="diffSummary" style="margin-top:0;font-size:0.84rem;"></p>
+        <pre class="diff-pre" id="diffPre"></pre>
+      </section>
+
+      <section class="panel" aria-label="Internal Package Policy Telemetry">
+        <div class="panel-header">
+          <h2>--internal-package-policy Guard Telemetry</h2>
+          <span class="muted" id="pkgPolicyBadge" style="font-size:0.82rem;"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Package</th>
+                <th>Ecosystem</th>
+                <th>Scope</th>
+                <th>Registry Egress</th>
+              </tr>
+            </thead>
+            <tbody id="packagesBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="cbomDialog" closedby="any" aria-labelledby="cbomDialogTitle">
+    <div class="panel-header">
+      <h2 id="cbomDialogTitle">CycloneDX 1.7 CBOM JSON Output</h2>
+      <div class="controls">
+        <button type="button" id="btnCopyCbom" class="btn-outline">Copy JSON</button>
+        <button type="button" id="btnCloseCbom" class="btn-primary">Close</button>
+      </div>
+    </div>
+    <pre class="diff-pre" id="cbomJsonPre" style="max-height:65vh;"></pre>
+  </dialog>
+
+  <script>
+    const state = {
+      patched: false,
+      policy: "strict",
+      filter: "ALL",
+      diffScope: "all",
+      selectedId: null,
+      report: null,
+      remediation: null,
+    };
+
+    function badge(text, cls) {
+      const span = document.createElement("span");
+      span.className = `badge ${cls}`;
+      span.textContent = text;
+      return span;
+    }
+
+    function sevClass(sev) {
+      if (sev === "CRITICAL") return "b-critical";
+      if (sev === "HIGH") return "b-high";
+      return "b-safe";
+    }
+
+    function kindClass(kind) {
+      if (kind === "CONFIG_FLIP") return "b-config";
+      if (kind === "CODE_REFACTOR") return "b-code";
+      return "b-safe";
+    }
+
+    function filteredFindings() {
+      if (!state.report) return [];
+      return state.report.findings.filter((f) => {
+        if (state.filter === "ALL") return true;
+        if (state.filter === "P256") return f.p256_distrust_risk;
+        return f.remediation_kind === state.filter;
+      });
+    }
+
+    async function loadScan() {
+      const res = await fetch(`/api/scan?policy=${encodeURIComponent(state.policy)}&patched=${state.patched ? "1" : "0"}`);
+      state.report = await res.json();
+      const visible = filteredFindings();
+      if (!visible.some((f) => f.finding_id === state.selectedId)) {
+        state.selectedId = visible.length ? visible[0].finding_id : null;
+      }
+      renderAll();
+      if (state.selectedId) {
+        const chosen = state.report.findings.find((f) => f.finding_id === state.selectedId);
+        if (chosen) await loadSourceFile(chosen);
+      }
+    }
+
+    async function loadRemediation() {
+      const res = await fetch(`/api/remediate?scope=${encodeURIComponent(state.diffScope)}&policy=${encodeURIComponent(state.policy)}`);
+      state.remediation = await res.json();
+      renderDiff();
+    }
+
+    async function loadSourceFile(finding) {
+      const res = await fetch(`/api/fixture-file?path=${encodeURIComponent(finding.file_path)}&patched=${state.patched ? "1" : "0"}`);
+      const data = await res.json();
+      document.getElementById("inspectorFile").textContent = `${finding.file_path}:${finding.line}`;
+
+      const meta = document.getElementById("inspectorMeta");
+      meta.replaceChildren();
+      const row1 = document.createElement("div");
+      row1.style.display = "flex";
+      row1.style.flexWrap = "wrap";
+      row1.style.gap = "8px";
+      row1.append(
+        badge(finding.severity, sevClass(finding.severity)),
+        badge(finding.remediation_kind, kindClass(finding.remediation_kind)),
+        badge(`NIST PQC Level ${finding.nist_quantum_level}`, finding.quantum_safe ? "b-safe" : "b-high")
+      );
+      if (finding.p256_distrust_risk) {
+        row1.append(badge("P-256 CA Distrust", "b-critical"));
+      }
+      const rec = document.createElement("div");
+      rec.textContent = `Remediation: ${finding.recommendation}`;
+      const oid = document.createElement("div");
+      oid.className = "muted mono";
+      oid.style.fontSize = "0.78rem";
+      oid.textContent = `OID ${finding.oid} · Config source: ${finding.config_source}`;
+      meta.append(row1, rec, oid);
+
+      const box = document.getElementById("sourceBox");
+      box.replaceChildren();
+      (data.lines || []).forEach((lineText, idx) => {
+        const lineNo = idx + 1;
+        const row = document.createElement("div");
+        row.className = "code-line";
+        if (lineNo === finding.line) {
+          row.classList.add(finding.quantum_safe ? "hit-safe" : "hit");
+        }
+        const num = document.createElement("span");
+        num.className = "ln";
+        num.textContent = String(lineNo);
+        const code = document.createElement("span");
+        code.textContent = lineText;
+        row.append(num, code);
+        box.appendChild(row);
+      });
+    }
+
+    function renderKpis() {
+      const r = state.report;
+      const s = r.summary;
+      document.getElementById("kpiReadiness").textContent = `${r.readiness_score}%`;
+      document.getElementById("kpiReadinessSub").textContent =
+        `${s.quantum_safe_count}/${s.total_assets} assets quantum-safe (${r.workspace_state})`;
+
+      document.getElementById("kpiP256").textContent =
+        s.p256_distrust_risk_count > 0 ? `${s.p256_distrust_risk_count} Exposed` : "0 Exposed";
+      document.getElementById("kpiP256").style.color =
+        s.p256_distrust_risk_count > 0 ? "var(--critical)" : "var(--safe)";
+      document.getElementById("kpiP256Sub").textContent =
+        `${r.days_to_p256_distrust} days left until Mar 15, 2027 CA distrust`;
+
+      document.getElementById("kpiSplit").textContent = `${s.config_flip_count} / ${s.code_refactor_count}`;
+
+      document.getElementById("kpiPolicy").textContent =
+        s.internal_packages_leaked > 0 ? `${s.internal_packages_leaked} Leaked` : `${s.internal_packages_blocked} Blocked`;
+      document.getElementById("kpiPolicy").style.color =
+        s.internal_packages_leaked > 0 ? "var(--critical)" : "var(--safe)";
+      document.getElementById("kpiPolicySub").textContent =
+        r.policy_mode === "strict"
+          ? "Strict mode prevents private package lookup egress"
+          : "Permissive mode leaked internal package coordinates!";
+    }
+
+    function renderCallGraph(visible) {
+      const list = document.getElementById("callgraphList");
+      list.replaceChildren();
+      visible.forEach((f) => {
+        const row = document.createElement("div");
+        row.className = "callpath-row" + (f.finding_id === state.selectedId ? " selected" : "");
+        row.tabIndex = 0;
+        row.addEventListener("click", () => selectFinding(f));
+        row.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectFinding(f);
+          }
+        });
+
+        row.appendChild(badge(f.remediation_kind, kindClass(f.remediation_kind)));
+        f.call_path.forEach((hop, i) => {
+          if (i > 0) {
+            const arr = document.createElement("span");
+            arr.className = "arrow";
+            arr.textContent = "→";
+            row.appendChild(arr);
+          }
+          const chip = document.createElement("span");
+          chip.className = "node-chip";
+          chip.textContent = hop;
+          row.appendChild(chip);
+        });
+        row.appendChild(badge(f.algorithm, sevClass(f.severity)));
+        list.appendChild(row);
+      });
+    }
+
+    function renderTable(visible) {
+      document.getElementById("queueCount").textContent = `${visible.length} assets`;
+      const tbody = document.getElementById("findingsBody");
+      tbody.replaceChildren();
+      visible.forEach((f) => {
+        const tr = document.createElement("tr");
+        if (f.finding_id === state.selectedId) tr.className = "selected";
+        tr.addEventListener("click", () => selectFinding(f));
+
+        const tdSev = document.createElement("td");
+        tdSev.appendChild(badge(f.severity, sevClass(f.severity)));
+
+        const tdRoute = document.createElement("td");
+        const svc = document.createElement("div");
+        svc.style.fontWeight = "600";
+        svc.textContent = `${f.service} (${f.language})`;
+        const ep = document.createElement("div");
+        ep.className = "mono muted";
+        ep.style.fontSize = "0.76rem";
+        ep.textContent = f.entry_point;
+        tdRoute.append(svc, ep);
+
+        const tdAlg = document.createElement("td");
+        tdAlg.className = "mono";
+        tdAlg.textContent = f.algorithm;
+
+        const tdKind = document.createElement("td");
+        tdKind.appendChild(badge(f.remediation_kind, kindClass(f.remediation_kind)));
+
+        const tdP256 = document.createElement("td");
+        tdP256.appendChild(
+          f.p256_distrust_risk ? badge("EXPOSED", "b-critical") : badge("OK", "b-safe")
+        );
+
+        tr.append(tdSev, tdRoute, tdAlg, tdKind, tdP256);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderPackages() {
+      const r = state.report;
+      document.getElementById("pkgPolicyBadge").textContent = `Policy: ${r.policy_mode}`;
+      const tbody = document.getElementById("packagesBody");
+      tbody.replaceChildren();
+      r.package_events.forEach((p) => {
+        const tr = document.createElement("tr");
+        const tdName = document.createElement("td");
+        tdName.className = "mono";
+        tdName.textContent = p.package_name;
+
+        const tdEco = document.createElement("td");
+        tdEco.textContent = p.ecosystem;
+
+        const tdScope = document.createElement("td");
+        tdScope.appendChild(
+          p.is_internal ? badge("INTERNAL", "b-config") : badge("PUBLIC", "b-safe")
+        );
+
+        const tdEgress = document.createElement("td");
+        const egressCls = p.leak_risk ? "b-critical" : (p.is_internal ? "b-safe" : "b-config");
+        tdEgress.appendChild(badge(p.registry_egress, egressCls));
+
+        tr.append(tdName, tdEco, tdScope, tdEgress);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderDiff() {
+      if (!state.remediation) return;
+      const d = state.remediation;
+      document.getElementById("diffSummary").textContent =
+        `Scope: ${d.scope} · Readiness ${d.before.readiness_score}% → ${d.after.readiness_score}% · ` +
+        `P-256 Risk ${d.before.summary.p256_distrust_risk_count} → ${d.after.summary.p256_distrust_risk_count} · ` +
+        `Files changed: ${d.diffs.length}`;
+      const combined = d.diffs.map((item) => `[${item.remediation_kind}] ${item.file_path}\n${item.diff}`).join("\n\n");
+      document.getElementById("diffPre").textContent = combined;
+    }
+
+    function renderAll() {
+      renderKpis();
+      const visible = filteredFindings();
+      renderCallGraph(visible);
+      renderTable(visible);
+      renderPackages();
+    }
+
+    async function selectFinding(f) {
+      state.selectedId = f.finding_id;
+      renderAll();
+      await loadSourceFile(f);
+    }
+
+    document.getElementById("btnBaseline").addEventListener("click", () => {
+      state.patched = false;
+      document.getElementById("btnBaseline").setAttribute("aria-pressed", "true");
+      document.getElementById("btnPatched").setAttribute("aria-pressed", "false");
+      loadScan();
+    });
+
+    document.getElementById("btnPatched").addEventListener("click", () => {
+      state.patched = true;
+      document.getElementById("btnBaseline").setAttribute("aria-pressed", "false");
+      document.getElementById("btnPatched").setAttribute("aria-pressed", "true");
+      loadScan();
+    });
+
+    document.getElementById("btnPolicyStrict").addEventListener("click", () => {
+      state.policy = "strict";
+      document.getElementById("btnPolicyStrict").setAttribute("aria-pressed", "true");
+      document.getElementById("btnPolicyPermissive").setAttribute("aria-pressed", "false");
+      loadScan();
+    });
+
+    document.getElementById("btnPolicyPermissive").addEventListener("click", () => {
+      state.policy = "permissive";
+      document.getElementById("btnPolicyStrict").setAttribute("aria-pressed", "false");
+      document.getElementById("btnPolicyPermissive").setAttribute("aria-pressed", "true");
+      loadScan();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        const visible = filteredFindings();
+        if (!visible.some((f) => f.finding_id === state.selectedId)) {
+          state.selectedId = visible.length ? visible[0].finding_id : null;
+        }
+        renderAll();
+        if (state.selectedId) {
+          const chosen = state.report.findings.find((f) => f.finding_id === state.selectedId);
+          if (chosen) loadSourceFile(chosen);
+        }
+      });
+    });
+
+    document.querySelectorAll(".diff-scope-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.diffScope = btn.dataset.scope;
+        document.querySelectorAll(".diff-scope-btn").forEach((b) => {
+          b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+        });
+        loadRemediation();
+      });
+    });
+
+    document.getElementById("btnApplyPreview").addEventListener("click", () => {
+      state.patched = true;
+      document.getElementById("btnBaseline").setAttribute("aria-pressed", "false");
+      document.getElementById("btnPatched").setAttribute("aria-pressed", "true");
+      loadScan();
+    });
+
+    const dialog = document.getElementById("cbomDialog");
+    document.getElementById("btnOpenCbom").addEventListener("click", () => {
+      if (state.report) {
+        document.getElementById("cbomJsonPre").textContent = JSON.stringify(
+          state.report.cyclonedx_cbom,
+          null,
+          2
+        );
+      }
+      dialog.showModal();
+    });
+    document.getElementById("btnCloseCbom").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    document.getElementById("btnCopyCbom").addEventListener("click", async () => {
+      if (!state.report || !navigator.clipboard) return;
+      await navigator.clipboard.writeText(JSON.stringify(state.report.cyclonedx_cbom, null, 2));
+      const btn = document.getElementById("btnCopyCbom");
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = "Copy JSON"; }, 1200);
+    });
+
+    loadScan();
+    loadRemediation();
+  </script>
+</body>
+</html>
